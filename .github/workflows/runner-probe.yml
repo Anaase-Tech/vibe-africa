@@ -1,0 +1,27 @@
+name: Hosted runner probe
+
+on:
+  pull_request:
+  push:
+    branches:
+      - diagnostics/hosted-runner-probe
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-probe:
+    name: Hosted runner allocation probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm runner and basic runtime
+        run: |
+          echo "Vibe Africa hosted runner probe"
+          echo "Commit: $GITHUB_SHA"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner architecture: $RUNNER_ARCH"
+          uname -a
+          python --version
+          node --version
