@@ -1,0 +1,31 @@
+name: Feature request
+description: Propose a product or engineering capability.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and audience
+      description: Who needs this and what problem do they face?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Describe the result without prescribing an unverified implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List conditions that can be tested.
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Rights, privacy, security and operations considerations
+    validations:
+      required: false
