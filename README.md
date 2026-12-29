@@ -4,22 +4,28 @@
 
 Vibe Africa is an Africa-focused creator and culture platform spanning music, film, visual art and creator communities. It is being built under **E.A. Annor Ventures**, with **Anaase-Tech** as the technology identity.
 
-This repository is the single engineering source of truth. It is private by default. It is not an open-source release.
+This repository is the single engineering source of truth. GitHub currently reports its visibility as **public**, which conflicts with accepted ADR-0002's private-repository decision. No open-source licence is declared. Restore private visibility before treating this as a private development workspace.
 
 ## Project status — 29 December 2026
 
-- Legacy recovery and product scope: documented.
-- Architecture baseline: documented; decisions that need supplier, legal or operational evidence remain explicitly open.
-- Backend foundation: implemented — application liveness and database-backed readiness checks.
-- Automated tests: local test suite executed; see `docs/operations/engineering-status.md`.
-- Mobile application, web application, creator uploads, catalogue, playback, subscriptions, creator payouts and production deployment: **not yet implemented**.
+- GitHub repository: `Anaase-Tech/vibe-africa`; the initial bootstrap commit was `eded9b84d7a3bffe0b07497ca91b2c6939e77719`.
+- Current `main` commit: `2960a8d282a587deb8d1d489f06f05b1f4e4f591` (`test: isolate database-unconfigured cases from CI env`).
+- Product scope, architecture baseline, security threat inventory and delivery gates are documented. Decisions requiring provider, legal or operational evidence remain open.
+- Backend foundation implemented: API liveness and database-backed readiness checks.
+- Local API tests: **4 passed, 1 skipped**. The skipped case requires a configured PostgreSQL URL; the local test run did not validate PostgreSQL integration.
+- PostgreSQL-backed API CI: **passed** on PR #8 (5 tests passed), then passed again on the post-merge `main` commit.
+- CodeQL: passed on PR #8 and on the post-merge `main` commit.
+- A temporary runner probe passed on both push and pull-request events. The first bootstrap workflow attempts had failed before runner allocation; the exact cause of those early failures remains unknown.
+- Branch protection on `main`: **disabled**; no required status checks are enforced.
+- Repository visibility: **public at the last GitHub metadata check**, contrary to the private-only ADR-0002 decision.
+- Mobile application, web application, listener/creator accounts, creator uploads, catalogue, playback, subscriptions, creator payouts and production deployment: **not yet implemented**.
 - Production readiness: **not achieved**. No production service, customer data, payments or licensed catalogue is claimed to exist.
 
 ## Engineering principles
 
 1. Real integrations only. No fake login, simulated payment, sample streaming, pretend upload, invented deployment URL or demo content presented as live functionality.
 2. Audit → plan → implement → test → verify → review → merge. No merge on failed or missing required checks.
-3. PR-first changes after repository bootstrap. Protect `main`; keep changes small and traceable.
+3. Pull-request-first changes after the repository bootstrap. Protect `main`; keep changes small and traceable.
 4. Fail closed on authentication, authorization, rights, payment and configuration failures.
 5. Never store secrets in Git. Production configuration must be supplied through managed secrets.
 6. Preserve evidence. Report exact commit SHAs, commands, test results and limitations.
@@ -29,7 +35,7 @@ This repository is the single engineering source of truth. It is private by defa
 ## Repository layout
 
 ```text
-.github/workflows/       CI workflow
+.github/workflows/       CI and CodeQL workflows
 services/api/            FastAPI service foundation
   src/vibe_api/          application and readiness checks
   tests/                 automated tests
@@ -54,11 +60,11 @@ Run the service from `services/api` after installing the package and setting `VI
 
 ## Current priorities
 
-1. Push this verified foundation to the already-created private repository `Anaase-Tech/vibe-africa`.
-2. Verify GitHub Actions on the first push, then configure branch protection and required checks before feature work.
+1. Restore private repository visibility in accordance with ADR-0002.
+2. Enable branch protection for `main`, require pull requests and make the passing API CI and CodeQL checks mandatory.
 3. Complete the detailed domain model, migrations, authentication and authorization design before implementing creator or listener accounts.
 4. Build and verify a real Android-first client against real backend endpoints.
 5. Implement rights-aware catalogue ingestion and media processing before enabling public uploads or playback.
 6. Integrate a payment provider only after provider, settlement, compliance and reconciliation checks are complete.
 
-See `docs/operations/engineering-status.md` for verified facts and `docs/product/capability-register.md` for the full delivery map.
+See `docs/operations/engineering-status.md` for verified facts and `docs/product/capability-register.md` for the delivery map.
