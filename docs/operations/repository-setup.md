@@ -10,7 +10,8 @@
 - Connected GitHub identity: `Berima1`; repository metadata returned admin and push permission.
 - Bootstrap completed on 29 December 2026 from the founder's Samsung Android device using Termux.
 - Bootstrap commit: `eded9b84d7a3bffe0b07497ca91b2c6939e77719`.
-- Current verified `main` commit: `2960a8d282a587deb8d1d489f06f05b1f4e4f591`.
+- Latest application-code commit: `2960a8d282a587deb8d1d489f06f05b1f4e4f591`.
+- Documentation-only PR #9 merge commit: `b1320f9cb20b52c8bdfaa21ae3d59d037eb0a43b`.
 
 The initial push succeeded and `main` tracks `origin/main`. Do not repeat `git init`, add the same remote again, force-push, or overwrite the bootstrap history as part of routine setup.
 
@@ -36,7 +37,8 @@ Authenticate with your own GitHub account. Never paste a personal access token i
 - Initial push runs failed before runner allocation. A minimal runner probe later passed on both push and pull-request events.
 - A real PostgreSQL-backed API CI run exposed two test-isolation failures caused by inherited `VIBE_DATABASE_URL`.
 - PR #8 fixed the tests, passed API CI (`5 passed, 1 warning`) and CodeQL, and was merged as `2960a8d282a587deb8d1d489f06f05b1f4e4f591`.
-- Post-merge `main` checks: API CI run `52528146814` **success**; CodeQL run `52528146739` **success**.
+- Post-merge PR #8 checks: API CI run `52528146814` **success**; CodeQL run `52528146739` **success**.
+- Post-merge documentation PR #9 checks: API CI run `52528907968` **success**; CodeQL run `52528908092` **success**.
 
 See `engineering-status.md` for the complete diagnostic history and exact run IDs.
 

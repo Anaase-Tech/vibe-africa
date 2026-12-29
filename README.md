@@ -9,12 +9,13 @@ This repository is the single engineering source of truth. GitHub currently repo
 ## Project status — 29 December 2026
 
 - GitHub repository: `Anaase-Tech/vibe-africa`; the initial bootstrap commit was `eded9b84d7a3bffe0b07497ca91b2c6939e77719`.
-- Current `main` commit: `2960a8d282a587deb8d1d489f06f05b1f4e4f591` (`test: isolate database-unconfigured cases from CI env`).
+- Latest application-code commit before documentation reconciliation: `2960a8d282a587deb8d1d489f06f05b1f4e4f591` (`test: isolate database-unconfigured cases from CI env`).
+- Documentation-only PR #9 merged as `b1320f9cb20b52c8bdfaa21ae3d59d037eb0a43b`; its post-merge API CI and CodeQL checks both passed.
 - Product scope, architecture baseline, security threat inventory and delivery gates are documented. Decisions requiring provider, legal or operational evidence remain open.
 - Backend foundation implemented: API liveness and database-backed readiness checks.
 - Local API tests: **4 passed, 1 skipped**. The skipped case requires a configured PostgreSQL URL; the local test run did not validate PostgreSQL integration.
-- PostgreSQL-backed API CI: **passed** on PR #8 (5 tests passed), then passed again on the post-merge `main` commit.
-- CodeQL: passed on PR #8 and on the post-merge `main` commit.
+- PostgreSQL-backed API CI: **passed** on PR #8 (5 tests passed), on the PR #8 merge commit, and on the documentation-only PR #9 merge commit.
+- CodeQL: passed on PR #8, on the PR #8 merge commit, and on the documentation-only PR #9 merge commit.
 - A temporary runner probe passed on both push and pull-request events. The first bootstrap workflow attempts had failed before runner allocation; the exact cause of those early failures remains unknown.
 - Branch protection on `main`: **disabled**; no required status checks are enforced.
 - Repository visibility: **public at the last GitHub metadata check**, contrary to the private-only ADR-0002 decision.

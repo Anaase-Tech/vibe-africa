@@ -7,7 +7,8 @@
 - Default branch: `main`.
 - Connected GitHub identity: `Berima1`; repository metadata returned admin, maintain and push permissions.
 - Bootstrap commit: `eded9b84d7a3bffe0b07497ca91b2c6939e77719`.
-- Current `main` commit: `2960a8d282a587deb8d1d489f06f05b1f4e4f591`, the squash merge of PR #8.
+- Latest application-code commit before documentation reconciliation: `2960a8d282a587deb8d1d489f06f05b1f4e4f591`, the squash merge of PR #8.
+- Documentation-only PR #9 merged as `b1320f9cb20b52c8bdfaa21ae3d59d037eb0a43b`; it changed the README, status/setup documents and checksums only.
 - GitHub's recursive tree endpoint returned the committed source tree. API, CI workflows and project documentation are present.
 - The logo and homepage concept images under `docs/brand/references/` are design references only, not production assets.
 - Backend liveness and database-backed readiness endpoints are implemented.
@@ -63,7 +64,16 @@ On the exact merge commit `2960a8d282a587deb8d1d489f06f05b1f4e4f591`:
 - API CI push run `52528146814`: **success**.
 - CodeQL push run `52528146739`: **success**.
 
-The merged `main` commit is therefore verified by both automated workflows.
+The PR #8 application-code merge commit is verified by both automated workflows.
+
+### Documentation reconciliation merge verification
+
+Documentation-only PR #9 was merged as `b1320f9cb20b52c8bdfaa21ae3d59d037eb0a43b`. On that exact `main` commit:
+
+- API CI push run `52528907968`: **success**.
+- CodeQL push run `52528908092`: **success**.
+
+The latest documented code-bearing change remains PR #8; PR #9 did not modify runtime code or dependencies.
 
 ## Branch protection status
 
