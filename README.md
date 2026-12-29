@@ -8,18 +8,20 @@ This repository is the single engineering source of truth. It is private by defa
 
 ## Project status — 29 December 2026
 
-- Legacy recovery and product scope: documented.
-- Architecture baseline: documented; decisions that need supplier, legal or operational evidence remain explicitly open.
-- Backend foundation: implemented — application liveness and database-backed readiness checks.
-- Automated tests: local test suite executed; see `docs/operations/engineering-status.md`.
-- Mobile application, web application, creator uploads, catalogue, playback, subscriptions, creator payouts and production deployment: **not yet implemented**.
+- The private GitHub repository `Anaase-Tech/vibe-africa` is established. The first bootstrap commit is `eded9b84d7a3bffe0b07497ca91b2c6939e77719`.
+- Product scope, architecture baseline, security threat inventory and delivery gates are documented. Decisions that require provider, legal or operational evidence remain open.
+- Backend foundation implemented: API liveness and database-backed readiness checks.
+- Local API tests: **4 passed, 1 skipped**. The skipped test requires a configured PostgreSQL URL; this local test run did not validate PostgreSQL integration.
+- GitHub Actions: API CI and CodeQL workflows are active. Both their initial runs and one retry failed before any job step ran. CI is **not green** and the cause of the runner initialisation failure is not yet established.
+- Main branch protection: **disabled** at the last GitHub inspection; pull-request and required-check enforcement still need to be configured.
+- Mobile application, web application, listener/creator accounts, creator uploads, catalogue, playback, subscriptions, creator payouts and production deployment: **not yet implemented**.
 - Production readiness: **not achieved**. No production service, customer data, payments or licensed catalogue is claimed to exist.
 
 ## Engineering principles
 
 1. Real integrations only. No fake login, simulated payment, sample streaming, pretend upload, invented deployment URL or demo content presented as live functionality.
 2. Audit → plan → implement → test → verify → review → merge. No merge on failed or missing required checks.
-3. PR-first changes after repository bootstrap. Protect `main`; keep changes small and traceable.
+3. Pull-request-first changes after the repository bootstrap. Protect `main`; keep changes small and traceable.
 4. Fail closed on authentication, authorization, rights, payment and configuration failures.
 5. Never store secrets in Git. Production configuration must be supplied through managed secrets.
 6. Preserve evidence. Report exact commit SHAs, commands, test results and limitations.
@@ -29,7 +31,7 @@ This repository is the single engineering source of truth. It is private by defa
 ## Repository layout
 
 ```text
-.github/workflows/       CI workflow
+.github/workflows/       CI and CodeQL workflows
 services/api/            FastAPI service foundation
   src/vibe_api/          application and readiness checks
   tests/                 automated tests
@@ -54,11 +56,12 @@ Run the service from `services/api` after installing the package and setting `VI
 
 ## Current priorities
 
-1. Push this verified foundation to the already-created private repository `Anaase-Tech/vibe-africa`.
-2. Verify GitHub Actions on the first push, then configure branch protection and required checks before feature work.
-3. Complete the detailed domain model, migrations, authentication and authorization design before implementing creator or listener accounts.
-4. Build and verify a real Android-first client against real backend endpoints.
-5. Implement rights-aware catalogue ingestion and media processing before enabling public uploads or playback.
-6. Integrate a payment provider only after provider, settlement, compliance and reconciliation checks are complete.
+1. Resolve and verify GitHub Actions runner initialisation so jobs actually execute.
+2. Obtain passing PostgreSQL-backed API CI and CodeQL results on the exact candidate commit.
+3. Enable `main` branch protection and require pull requests plus the passing checks before feature merges.
+4. Complete the detailed domain model, migrations, authentication and authorisation design before implementing creator or listener accounts.
+5. Build and verify a real Android-first client against real backend endpoints.
+6. Implement rights-aware catalogue ingestion and media processing before enabling public uploads or playback.
+7. Integrate a payment provider only after provider, settlement, compliance and reconciliation checks are complete.
 
-See `docs/operations/engineering-status.md` for verified facts and `docs/product/capability-register.md` for the full delivery map.
+See `docs/operations/engineering-status.md` for verified facts and `docs/product/capability-register.md` for the delivery map.

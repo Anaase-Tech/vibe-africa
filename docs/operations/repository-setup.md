@@ -1,4 +1,4 @@
-# GitHub repository bootstrap
+# GitHub repository bootstrap and controls
 
 ## Verified remote target
 
@@ -7,14 +7,15 @@
 - URL: https://github.com/Anaase-Tech/vibe-africa
 - Visibility: **Private**
 - Default branch: `main`
-- Connected GitHub identity has admin and push permission.
-- The repository currently exists but is empty; the first source commit still needs to be pushed.
+- Connected GitHub identity: `Berima1`; repository metadata returned admin and push permission.
+- Bootstrap completed on 29 December 2026 from the founder's Samsung Android device using Termux.
+- Verified bootstrap commit: `eded9b84d7a3bffe0b07497ca91b2c6939e77719`.
 
-Do not change the repository to public as a workaround. Do not push this project into an unrelated repository.
+The initial push succeeded and `main` tracks `origin/main`. Do not repeat `git init`, add the same remote again, force-push, or overwrite the bootstrap history as part of routine setup.
 
-## Push the prepared source
+## Bootstrap commands (historical reference only)
 
-Extract `Vibe-Africa-Repository-Bootstrap.zip`, enter the extracted `vibe-africa` directory, and run the following from that directory. This archive contains the source tree but does not contain a Git history.
+These commands describe the completed first push. They are not a request to run them again:
 
 ```bash
 git init -b main
@@ -26,31 +27,32 @@ git remote add origin https://github.com/Anaase-Tech/vibe-africa.git
 git push -u origin main
 ```
 
-Set your Git commit name and email first if Git reports that your identity is unknown. Authenticate with GitHub using your own account; never paste a personal access token into source files, chat, shell history or a command shared with others.
+Authenticate with your own GitHub account. Never paste a personal access token into source files, chat, shell history or a command shared with others. Do not share `~/.config/gh/hosts.yml`; the GitHub CLI may store an authentication token there. Keep that file private and restrict its permissions.
 
-Do not run `git remote add origin` twice. Do not push before the initial commit exists. The remote is intentionally empty, so no force push is needed.
+## Initial CI status
 
-## Initial branch and CI controls
+The API CI and CodeQL workflow files are committed and GitHub reports both workflows as active. Their first runs failed before any job step ran: the job records had no runner name, `runner_id: 0`, and an empty steps list. The log download was unavailable. One retry of each run also failed before any step started. CI is not yet green; see `engineering-status.md`.
 
-After the first source push, configure `main` protection:
+## Required `main` controls
+
+GitHub branch metadata currently reports `protected: false` and protection `enabled: false`. Branch protection is **not active**. Configure it in GitHub repository settings:
 
 - Require pull requests before merging.
-- Require the `API CI / API tests (PostgreSQL)` status check once it appears on the first push.
+- Require passing `API CI / API tests (PostgreSQL)` and CodeQL checks once GitHub has reported their exact check names.
 - Require conversation resolution.
 - Block force pushes and branch deletion.
 - Allow squash merging.
 - Do not require a second approval until a real reviewer is available; the project currently has a single founder/maintainer.
 - Restrict repository administration and Actions permissions to trusted maintainers.
 
-Enable Dependabot security updates and ensure GitHub Actions workflows receive read-only permissions unless a workflow has a documented need for more.
+Enable Dependabot security updates and keep GitHub Actions permissions read-only unless a workflow has a documented need for more.
 
-## Remote bootstrap verification
+## Next verification gates
 
-Before the first implementation PR can be merged, verify all of the following against GitHub itself:
+Before the first product-feature PR can be merged, verify all of the following against GitHub itself:
 
-- Repository remains Private.
-- `main` points to the expected bootstrap commit.
+- Repository remains Private and `main` points to the expected history.
 - All expected source and documentation files are present.
-- GitHub Actions are enabled and the PostgreSQL-backed API CI workflow passes.
-- Required status checks are selected in branch protection.
+- GitHub Actions can allocate runners and PostgreSQL-backed API CI and CodeQL both pass on the exact candidate commit.
+- Required status checks and pull-request protections are active on `main`.
 - No secrets, local environment files or generated caches are present in the repository.
