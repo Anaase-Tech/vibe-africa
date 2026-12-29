@@ -7,7 +7,7 @@ from vibe_api.config import Settings
 
 
 def test_liveness_reports_process_status_without_claiming_dependency_health() -> None:
-    app = create_app(Settings(environment="test"))
+    app = create_app(Settings(environment="test", database_url=None))
 
     with TestClient(app) as client:
         response = client.get("/health/live")
@@ -17,7 +17,7 @@ def test_liveness_reports_process_status_without_claiming_dependency_health() ->
 
 
 def test_readiness_fails_closed_when_database_is_not_configured() -> None:
-    app = create_app(Settings(environment="test"))
+    app = create_app(Settings(environment="test", database_url=None))
 
     with TestClient(app) as client:
         response = client.get("/health/ready")
@@ -39,7 +39,7 @@ def test_readiness_executes_a_real_database_query() -> None:
 
 def test_production_settings_reject_missing_database_url() -> None:
     try:
-        Settings(environment="production")
+        Settings(environment="production", database_url=None)
     except ValueError as exc:
         assert "VIBE_DATABASE_URL" in str(exc)
     else:
