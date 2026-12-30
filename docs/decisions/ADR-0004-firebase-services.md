@@ -1,6 +1,6 @@
 # ADR-0004: Firebase as a managed mobile-services layer
 
-- **Status:** Proposed; subject to proof of concept and owner approval.
+- **Status:** Proposed; backend token-verification proof of concept started, live Firebase validation and owner approval remain required.
 - **Date:** 30 December 2026
 
 ## Context
@@ -34,6 +34,12 @@ Cloud Storage for Firebase now requires the pay-as-you-go Blaze plan for provisi
 - Project budgets/alerts are required before enabling billable services. Alerts do not guarantee a hard spend cap.
 - Keep separate Firebase projects for development/test and production.
 - The identity mapping uses issuer + subject so that provider migration does not require changing account IDs.
+
+## Implementation progress — 30 December 2026
+
+A backend-only proof-of-concept endpoint is now under development at `GET /auth/providers/firebase/identity`. It uses the Firebase Admin Python SDK to validate a client ID token, checks the configured issuer/audience/subject contract and defaults to revocation checking. It is intentionally not account registration or authorization: it does not create or link a local account, issue a Vibe Africa session, or grant creator permissions.
+
+The SDK dependency and API boundary tests are part of the implementation PR. Automated test doubles do not replace a live test against an owner-created Firebase development project. No Firebase project, credential, billing configuration or production identity provider is claimed to be ready.
 
 ## Alternatives considered
 
