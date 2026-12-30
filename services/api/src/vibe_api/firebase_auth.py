@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 import firebase_admin
-from firebase_admin import auth, credentials
+from firebase_admin import auth, credentials, exceptions
 from firebase_admin.exceptions import FirebaseError
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -113,7 +113,8 @@ def verify_firebase_identity(
             app=app,
             check_revoked=check_revoked,
         )
-    except (auth.InvalidIdTokenError, auth.UserDisabledError, ValueError) as exc:
+    except (exceptions.InvalidArgumentError, ValueError) as exc:
+        # The SDK's invalid-token family includes expired, revoked, disabled-user and tenant-mismatch cases.
         raise FirebaseTokenInvalid from exc
     except FirebaseError as exc:
         raise FirebaseAuthUnavailable from exc
