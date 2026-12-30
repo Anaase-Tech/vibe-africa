@@ -24,6 +24,7 @@ The API currently has no account tables, identity-mapping tables, migration fram
 10. Select and pin a migration tool before implementation. Alembic is the SQLAlchemy-compatible candidate, but is not currently declared as an API dependency.
 11. Do not implement first-party sessions, refresh-token storage, account merging, KYC or row-level security under this ADR; each requires a separate decision and threat review.
 12. Require PostgreSQL integration tests for identity uniqueness, concurrent first sign-in, revocation, membership authorization, cross-workspace denial, invitation replay and audit behaviour before any user-facing registration flow ships.
+13. Keep invitations separate from memberships: pending, accepted, expired and revoked invitation states never grant access by themselves. Memberships use active, suspended or revoked states. Expired permission grants must be explicitly closed and audited before a replacement grant is inserted.
 
 ## Consequences
 
