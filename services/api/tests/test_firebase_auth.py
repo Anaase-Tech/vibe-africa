@@ -198,3 +198,38 @@ def test_identity_claim_contract_rejects_unexpected_claims(
 ) -> None:
     with pytest.raises(FirebaseTokenInvalid):
         _identity_from_claims(claims, PROJECT_ID)
+
+def test_disabled_firebase_user_is_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_app = SimpleNamespace(project_id=PROJECT_ID)
+    monkeypatch.setattr("vibe_api.firebase_auth._firebase_app", lambda project_id: fake_app)
+
+    def reject_disabled_user(*args: object, **kwargs: object) -> None:
+        raise auth.UserDisabledError("provider detail")
+
+    monkeypatch.setattr("vibe_api.firebase_auth.auth.verify_id_token", reject_disabled_user)
+
+    with pytest.raises(FirebaseTokenInvalid):
+        verify_firebase_identity("disabled-user-token", project_id=PROJECT_ID)
+
+
+def test_firebase_admin_initialization_failure_fails_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import firebase_admin
+
+    monkeypatch.setattr(
+        firebase_admin,
+        "get_app",
+        lambda name: (_ for _ in ()).throw(ValueError("not initialized")),
+    )
+    monkeypatch.setattr(
+        firebase_admin,
+        "initialize_app",
+        lambda **kwargs: (_ for _ in ()).throw(ValueError("configuration failure")),
+    )
+
+    with pytest.raises(FirebaseAuthUnavailable):
+        verify_firebase_identity("unit-test-token", project_id=PROJECT_ID)
+
