@@ -10,7 +10,7 @@
 - Latest application-code commit currently on `main`: `2960a8d282a587deb8d1d489f06f05b1f4e4f591`, the API test-isolation fix in PR #8.
 - PR #10 documentation correction was merged. Its pull-request API CI and CodeQL runs completed successfully before merge. The separate post-merge push runs `52820068423` (API CI) and `52820068403` (CodeQL) were still queued at the latest check.
 - PR #11, `docs/identity-access-model-2026-12-30`, is open against `main`. Its latest head is `544113b5df7576e9c8b5d604d18094c22c024d8a`. API CI run `52821678957` and CodeQL run `52821678960` were queued at the latest check, not passed.
-- PR #12, `feat/firebase-token-verification`, is open and stacked on PR #11. Its head is `edf229bee21e20c61c09ae6d87485acd20b5f8bd`; it is not part of `main`. API CI run `52824176791` and CodeQL run `52824176512` were queued at the latest check.
+- PR #12, `feat/firebase-token-verification`, is open and stacked on PR #11. It is not part of `main`. API CI and CodeQL are queued on its current candidate; neither has been reported as passing.
 
 ## Current Firebase token-verification candidate
 
