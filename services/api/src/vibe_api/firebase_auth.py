@@ -48,7 +48,10 @@ def _firebase_app(project_id: str):
             )
         except ValueError:
             # Another request/thread may have initialized the same named app.
-            app = firebase_admin.get_app(app_name)
+            try:
+                app = firebase_admin.get_app(app_name)
+            except ValueError as exc:
+                raise FirebaseAuthUnavailable from exc
         except Exception as exc:
             # Do not expose credential, filesystem or provider details to callers.
             raise FirebaseAuthUnavailable from exc
