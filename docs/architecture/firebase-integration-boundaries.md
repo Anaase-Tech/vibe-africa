@@ -35,6 +35,18 @@ Do not authorize from a client-supplied UID, email, phone number, workspace ID, 
 
 The local identity mapping remains provider-shaped but portable: issuer + subject. This makes a future migration away from Firebase possible without using email or phone as a permanent identifier.
 
+## Current API proof-of-concept boundary
+
+A backend-only verification slice is being implemented in `services/api`:
+
+- `GET /auth/providers/firebase/identity` accepts a Firebase ID token in the HTTP Bearer authorization header.
+- The Firebase Admin Python SDK verifies the token signature, expiry and configured project. Revocation/disabled-user checking is enabled by default and can be configured explicitly.
+- The API then checks the expected Firebase issuer, audience, subject and UID consistency and returns only the issuer, UID and email-verification boolean.
+- The route reports `platform_authorization: not_performed`. It does not create a Vibe Africa account, link to PostgreSQL, issue a first-party session, grant a role or authorize any creator/audience action.
+- Firebase authentication is disabled by default. Enabling it requires `VIBE_FIREBASE_AUTH_ENABLED=true`, `VIBE_FIREBASE_PROJECT_ID` and server-side Application Default Credentials.
+
+The automated tests use an injected verifier and an SDK test double to exercise HTTP failure behaviour and claim validation. They do not prove that a live Firebase project, service identity, signed token or real revocation query has been configured successfully. Live Firebase validation remains a required proof-of-concept gate.
+
 ## App Check
 
 App Check should be evaluated for Android with Play Integrity and for the web client with the appropriate supported attestation provider. The client sends an App Check token separately from the user ID token, and FastAPI verifies it with the Admin SDK.
