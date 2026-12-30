@@ -22,19 +22,29 @@ The candidate adds:
 - Defensive checks for the expected issuer, audience, subject and UID consistency.
 - HTTP 401 for missing/invalid/expired/revoked/disabled-user tokens and HTTP 503 when configuration or provider verification is unavailable.
 - `GET /auth/providers/firebase/identity`, a diagnostic route that returns only minimal provider identity claims and explicitly reports `platform_authorization: not_performed`.
-- Automated tests for missing credentials, disabled configuration, invalid tokens, disabled users, provider failures, issuer/audience/UID validation and revocation-check wiring.
+- Automated tests cover missing credentials, disabled configuration, invalid tokens, expired/revoked/disabled users, certificate-fetch/provider failures, issuer/audience/UID validation and revocation-check wiring.
 
 **Not implemented by this candidate:** Firebase client SDK integration, user registration, password/Google sign-in UI, local PostgreSQL account mapping, account linking/recovery, first-party sessions, workspace authorization, App Check or any creator feature.
 
 ### Local verification limitation
 
-The isolated offline harness reported:
+An earlier isolated offline harness reported:
 
 ```text
 19 passed, 1 skipped
 ```
 
-The Firebase Admin SDK was represented by a local test double because this environment could not reach package servers or a live Firebase project. This result verifies the FastAPI boundary and error handling, not Google's signed-token cryptography, live revocation checks or project credentials. The GitHub Actions workflow on the feature PR is the next required verification; no result should be inferred until GitHub reports it.
+That run preceded the two latest regression tests for revoked-token rejection and signing-certificate-fetch failure. The final PR head has **not** had a fresh complete test run. The Firebase Admin SDK is represented by a local test double in the offline harness because this environment cannot reach package servers or a live Firebase project. This validates the FastAPI boundary and error-handling logic only; it does not prove Google's live token-signature verification, certificate retrieval, live revocation checks or project credentials.
+
+### GitHub Actions runner queue observation
+
+- PR #11 API CI run `52821678957` and CodeQL run `52821678960` were created at 19:17 UTC and remain queued with no job steps recorded.
+- PR #12 API CI run `52824429565` and CodeQL run `52824429751` were created at 19:33 UTC and remain queued with no job steps recorded.
+- The post-PR #10 `main` runs `52820068423` (API CI) and `52820068403` (CodeQL) were also still queued.
+- GitHub Status records a runner-group-update incident on 30 December 2026 from 12:13 UTC, resolved at 16:21 UTC. The Vibe Africa runs above were created after that resolution; therefore this incident cannot be confirmed as the cause of the continuing queue.
+- Cause of the current queue delay is **unknown**. No job has been reported as failed; no runner step has begun. Do not treat queued checks as passes or failures. Recheck GitHub Actions before merge.
+
+
 
 No Firebase project, service account, workload identity, billing account, storage bucket or production environment has been configured. The project owner must create a separate development Firebase project before a live token test.
 
