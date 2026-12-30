@@ -26,7 +26,7 @@ Keep PostgreSQL as Vibe Africa's authoritative system of record. Firebase must n
 
 1. The Android or web client signs in through the Firebase Authentication SDK.
 2. The client sends its Firebase ID token to FastAPI using an authorization bearer token.
-3. FastAPI verifies the token with the Firebase Admin SDK for the configured project. Verification must reject malformed, expired, incorrectly signed, wrong-project or disabled-user credentials. Revocation checks must be used where required by the session-risk policy.
+3. FastAPI verifies the token with the Firebase Admin SDK for the configured project. Verification must reject malformed, expired, incorrectly signed, wrong-project, wrong-tenant or disabled-user credentials. Revocation checks must be used where required by the session-risk policy.
 4. The API maps the verified Firebase project issuer and stable Firebase UID to a local `auth_identities` record using the existing proposed identity model.
 5. The API loads the local account and checks account status, workspace membership, resource ownership and the exact permission required for the operation.
 6. Rights, publication, territory, age policy and audience entitlement checks remain independent.
