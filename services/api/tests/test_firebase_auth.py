@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from firebase_admin import auth
+from firebase_admin import auth, exceptions
 
 from vibe_api.app import create_app
 from vibe_api.config import Settings
@@ -104,6 +104,24 @@ def test_invalid_firebase_token_is_rejected() -> None:
 
     assert response.status_code == 401
     assert response.headers["www-authenticate"] == "Bearer"
+
+
+
+
+def test_tenant_mismatch_sdk_error_is_rejected_as_invalid_token(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_app = SimpleNamespace(project_id=PROJECT_ID)
+    monkeypatch.setattr("vibe_api.firebase_auth._firebase_app", lambda project_id: fake_app)
+
+    def reject_tenant_mismatch(*args: object, **kwargs: object) -> None:
+        # Firebase Admin's TenantIdMismatchError is an InvalidArgumentError.
+        raise exceptions.InvalidArgumentError("tenant mismatch")
+
+    monkeypatch.setattr("vibe_api.firebase_auth.auth.verify_id_token", reject_tenant_mismatch)
+
+    with pytest.raises(FirebaseTokenInvalid):
+        verify_firebase_identity("wrong-tenant-token", project_id=PROJECT_ID)
 
 
 def test_firebase_provider_outage_fails_closed() -> None:
