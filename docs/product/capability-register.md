@@ -6,7 +6,8 @@ Statuses are intentionally strict: **Implemented** means code exists and has bee
 |---|---|---|
 | API liveness endpoint | Implemented | Unit test passes |
 | Database-backed readiness check | Implemented | SQLite local integration test passes; PostgreSQL CI/infrastructure verification remains required |
-| Listener account registration and sign-in | Planned | Real identity provider or secure first-party auth; email/phone verification; abuse controls; account recovery; tests |
+| Firebase ID-token verification boundary | In progress | Automated boundary tests; live Firebase development project, credentials and signed-token test still required |
+| Listener account registration and sign-in | Planned | Real client SDK flow, local PostgreSQL account/identity mapping, email/phone verification, abuse controls, recovery and tests |
 | Creator account and profile | Planned | Verified ownership and role/permission model |
 | User follows and library | Planned | Authenticated API, privacy controls and tests |
 | Music catalogue and metadata | Planned | Rights records, metadata validation, ingestion workflow |
