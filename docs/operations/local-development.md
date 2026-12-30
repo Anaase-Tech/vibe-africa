@@ -62,7 +62,7 @@ curl --fail-with-body \
 
 Expected boundary behaviour:
 
-- Missing or invalid, expired, revoked, disabled-user or wrong-project token: HTTP 401.
+- Missing or invalid, expired, revoked, disabled-user, wrong-project or wrong-tenant token: HTTP 401.
 - Firebase authentication not configured: HTTP 503.
 - Firebase certificate/network/credential verification unavailable: HTTP 503; access is not granted.
 - Valid Firebase token: HTTP 200 with minimal identity claims and `platform_authorization: not_performed`.
