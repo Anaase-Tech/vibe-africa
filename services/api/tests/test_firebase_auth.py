@@ -233,3 +233,33 @@ def test_firebase_admin_initialization_failure_fails_closed(
     with pytest.raises(FirebaseAuthUnavailable):
         verify_firebase_identity("unit-test-token", project_id=PROJECT_ID)
 
+
+
+def test_revoked_firebase_token_is_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_app = SimpleNamespace(project_id=PROJECT_ID)
+    monkeypatch.setattr("vibe_api.firebase_auth._firebase_app", lambda project_id: fake_app)
+
+    def reject_revoked(*args: object, **kwargs: object) -> None:
+        raise auth.RevokedIdTokenError("provider detail")
+
+    monkeypatch.setattr("vibe_api.firebase_auth.auth.verify_id_token", reject_revoked)
+
+    with pytest.raises(FirebaseTokenInvalid):
+        verify_firebase_identity("revoked-token", project_id=PROJECT_ID)
+
+
+def test_certificate_fetch_failure_fails_closed_as_provider_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_app = SimpleNamespace(project_id=PROJECT_ID)
+    monkeypatch.setattr("vibe_api.firebase_auth._firebase_app", lambda project_id: fake_app)
+
+    def fail_certificate_fetch(*args: object, **kwargs: object) -> None:
+        raise auth.CertificateFetchError("certificate fetch failure", RuntimeError("network"))
+
+    monkeypatch.setattr("vibe_api.firebase_auth.auth.verify_id_token", fail_certificate_fetch)
+
+    with pytest.raises(FirebaseAuthUnavailable):
+        verify_firebase_identity("signed-token", project_id=PROJECT_ID)
