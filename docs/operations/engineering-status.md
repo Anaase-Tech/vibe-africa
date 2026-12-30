@@ -10,7 +10,7 @@
 - Latest application-code commit currently on `main`: `2960a8d282a587deb8d1d489f06f05b1f4e4f591`, the API test-isolation fix in PR #8.
 - PR #10 documentation correction was merged. Its pull-request API CI and CodeQL runs completed successfully before merge. The separate post-merge push runs `52820068423` (API CI) and `52820068403` (CodeQL) were still queued at the latest check.
 - PR #11, `docs/identity-access-model-2026-12-30`, is open against `main`. Its latest head is `544113b5df7576e9c8b5d604d18094c22c024d8a`. API CI run `52821678957` and CodeQL run `52821678960` were queued at the latest check, not passed.
-- PR #12, `feat/firebase-token-verification`, is open and stacked on PR #11. It is not part of `main`. API CI and CodeQL are queued on its current candidate; neither has been reported as passing.
+- PR #12, `feat/firebase-token-verification`, is open and stacked on PR #11. Its latest candidate head before this status-document correction is `55561b912bd42a7543d2e48a4f8100606f487a18`; it is not part of `main`.
 
 ## Current Firebase token-verification candidate
 
@@ -39,12 +39,16 @@ That run preceded the two latest regression tests for revoked-token rejection an
 ### GitHub Actions runner queue observation
 
 - PR #11 API CI run `52821678957` and CodeQL run `52821678960` were created at 19:17 UTC and remain queued with no job steps recorded.
-- PR #12 API CI run `52824429565` and CodeQL run `52824429751` were created at 19:33 UTC and remain queued with no job steps recorded.
-- The post-PR #10 `main` runs `52820068423` (API CI) and `52820068403` (CodeQL) were also still queued.
-- GitHub Status records a runner-group-update incident on 30 December 2026 from 12:13 UTC, resolved at 16:21 UTC. The Vibe Africa runs above were created after that resolution; therefore this incident cannot be confirmed as the cause of the continuing queue.
-- Cause of the current queue delay is **unknown**. No job has been reported as failed; no runner step has begun. Do not treat queued checks as passes or failures. Recheck GitHub Actions before merge.
+- PR #12 API CI run `52826854477` and CodeQL run `52826854541` were created at 19:47 UTC and remain queued with no job steps recorded. These correspond to candidate head `55561b912bd42a7543d2e48a4f8100606f487a18`.
+- The post-PR #10 `main` runs `52820068423` (API CI) and `52820068403` (CodeQL) were also still queued at the latest verification.
+- GitHub Status records a runner-group-update incident on 30 December 2026 from 12:13 UTC, resolved at 16:21 UTC. The Vibe Africa runs above were created after that resolution; therefore this incident cannot be confirmed as the cause of the continuing queue. GitHub Status currently lists Actions as operational.
+- Cause of the current queue delay is **unknown**. No job has been reported as failed; no job steps have executed. Do not treat queued checks as passes or failures. Recheck GitHub Actions before merge.
 
+### Automated review status
 
+- The Codex review bot did not complete its review of PR #11. Its attempt on commit `3f750460896d9cd5166c4346244c048b7829b66c` failed at 19:10:34 UTC; the bot then reported that its code-review usage limit had been reached.
+- The Codex review bot did not complete its review of PR #12. Its attempt on the earlier commit `edf229bee21e20c61c09ae6d87485acd20b5f8bd` failed at 19:31:48 UTC, followed by the same usage-limit notice. That commit is not the current PR #12 head.
+- These are review-tool failures, not successful reviews and not code findings. No successful Codex review is recorded for either current PR head. Do not treat the bot comments as approval.
 
 No Firebase project, service account, workload identity, billing account, storage bucket or production environment has been configured. The project owner must create a separate development Firebase project before a live token test.
 
@@ -79,10 +83,11 @@ No real user accounts, licensed catalogue, working playback, payment processing,
 
 1. Obtain successful API CI and CodeQL results for PR #11; do not merge while their checks remain queued or missing.
 2. Complete API CI and CodeQL for the Firebase token-verification feature PR.
-3. Provision a development Firebase project and managed server identity, then run a live signed-token proof of concept.
-4. Add PostgreSQL migrations and local account/authentication-identity mapping after the identity model review.
-5. Implement genuine registration, account recovery, creator workspaces and authorization in small reviewed PRs.
-6. Continue to protect secrets, preserve exact evidence and keep all status claims aligned with tested commits.
+3. Obtain a completed review of the current PR heads; the previous Codex review attempts were blocked by the review service's usage limit.
+4. Provision a development Firebase project and managed server identity, then run a live signed-token proof of concept.
+5. Add PostgreSQL migrations and local account/authentication-identity mapping after the identity model review.
+6. Implement genuine registration, account recovery, creator workspaces and authorization in small reviewed PRs.
+7. Continue to protect secrets, preserve exact evidence and keep all status claims aligned with tested commits.
 
 ## Engineering rule
 
