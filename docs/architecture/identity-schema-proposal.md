@@ -71,10 +71,10 @@ A person can be an audience member and a creator at once, and can belong to seve
 
 - `creator_workspaces.kind` is constrained to `individual` or `team`; workspace status is separately constrained.
 - Enforce unique `(workspace_id, account_id)` on `workspace_memberships`. Keep one durable membership row and transition its state; do not create repeated active rows for each invitation or rejoin.
-- Membership states are constrained to the reviewed vocabulary (`invited` only if invitations are represented by membership rows; otherwise use `active`, `suspended`, `revoked`). Prefer keeping invitation state in `workspace_invitations` and membership state in `workspace_memberships`.
+- Membership states are constrained to `active`, `suspended` or `revoked`. Invitation states (`pending`, `accepted`, `expired`, `revoked`) live only in `workspace_invitations`; an invitation is not a membership and never grants access before acceptance.
 - Store only a cryptographic hash of invitation tokens. Enforce unique token hashes, expiry and one-time acceptance; never log or persist the raw token.
 - Permission codes are stable server-defined identifiers. The client cannot create arbitrary codes or self-grant permissions.
-- Use a partial unique index to prevent duplicate active grants for the same membership and permission code (where `revoked_at IS NULL`). Expiry is checked at authorization time; expired grants are not valid.
+- Use a partial unique index to prevent duplicate open grants for the same membership and permission code (where `revoked_at IS NULL`). Expiry is checked at authorization time; an expired grant is not valid. Before issuing a replacement grant, close the expired row by setting `revoked_at` (with an expiry/closure reason in the audit event) in the same transaction, then insert the new grant. This avoids a time-dependent partial-index predicate.
 - Index `workspace_memberships(account_id, status)`, `workspace_permission_grants(membership_id, permission_code)` and invitation expiry/lookup paths.
 
 ### Creator profiles and platform privileges
@@ -112,7 +112,7 @@ A user-supplied `account_id`, `workspace_id`, profile ID or role string is never
 - **Link another provider:** require recent authentication to the existing account plus a fresh proof from the new provider. Insert the identity under the same account in a transaction. A uniqueness conflict is an explicit conflict, not a reason to merge accounts.
 - **Unlink a provider:** require an alternative usable sign-in method/recovery path, step-up authentication, explicit confirmation and audit. Retain the identity row as unlinked so it cannot be silently claimed by another account.
 - **Account merge:** not supported by the initial schema. Any future merge needs proof of control of both accounts, conflict resolution for workspaces/rights/finance, dual audit and an owner-approved ADR.
-- **Membership revocation:** update membership/permission state transactionally and require every subsequent authorization check to observe the revocation.
+- **Membership revocation:** update membership/permission state transactionally and require every subsequent authorization check to observe the revocation. Expired permission-grant rows must be explicitly closed before a replacement grant is created.
 - **Invitation acceptance:** validate token hash, expiry, recipient control and workspace status; create/reactivate membership and assign only the explicitly approved starter permission set in one transaction.
 
 ## 7. Deletion, retention and privacy
