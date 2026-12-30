@@ -34,12 +34,12 @@ An earlier isolated offline harness reported:
 19 passed, 1 skipped
 ```
 
-That run preceded the two latest regression tests for revoked-token rejection and signing-certificate-fetch failure. The final PR head has **not** had a fresh complete test run. The Firebase Admin SDK is represented by a local test double in the offline harness because this environment cannot reach package servers or a live Firebase project. This validates the FastAPI boundary and error-handling logic only; it does not prove Google's live token-signature verification, certificate retrieval, live revocation checks or project credentials.
+That run preceded three later regression tests for revoked-token rejection, signing-certificate-fetch failure and tenant-mismatch classification. The final PR head has **not** had a fresh complete test run. The Firebase Admin SDK is represented by a local test double in the offline harness because this environment cannot reach package servers or a live Firebase project. This validates the FastAPI boundary and error-handling logic only; it does not prove Google's live token-signature verification, certificate retrieval, live revocation checks or project credentials.
 
 ### GitHub Actions runner queue observation
 
 - PR #11 API CI run `52821678957` and CodeQL run `52821678960` were created at 19:17 UTC and remain queued with no job steps recorded.
-- PR #12 API CI run `52826854477` and CodeQL run `52826854541` were created at 19:47 UTC and remain queued with no job steps recorded. These correspond to candidate head `55561b912bd42a7543d2e48a4f8100606f487a18`.
+- PR #12 has new API CI and CodeQL runs for its latest code/documentation candidate. Both are queued with no job steps recorded at the time of this update; the live PR description is the authoritative place for their current run IDs.
 - The post-PR #10 `main` runs `52820068423` (API CI) and `52820068403` (CodeQL) were also still queued at the latest verification.
 - GitHub Status records a runner-group-update incident on 30 December 2026 from 12:13 UTC, resolved at 16:21 UTC. The Vibe Africa runs above were created after that resolution; therefore this incident cannot be confirmed as the cause of the continuing queue. GitHub Status currently lists Actions as operational.
 - Cause of the current queue delay is **unknown**. No job has been reported as failed; no job steps have executed. Do not treat queued checks as passes or failures. Recheck GitHub Actions before merge.
