@@ -12,7 +12,7 @@ This repository is the single engineering source of truth. GitHub currently repo
 - Latest `main` commit: `3a3ba8253e5a2d2b59a61ebcf12d8e23e54af26b` (documentation-only PR #10).
 - Latest application-code commit currently on `main`: `2960a8d282a587deb8d1d489f06f05b1f4e4f591` (API liveness/readiness foundation and test isolation fix).
 - PR #11 proposes the account/creator-workspace model and Firebase service boundaries. It remains open; its API CI and CodeQL runs were queued at the last status check. No passing result is claimed for those queued runs.
-- PR #12, stacked on PR #11, contains the first Firebase ID-token verification boundary. It remains open and is not part of `main`; API CI run `52824176791` and CodeQL run `52824176512` were queued at the last check.
+- PR #12, stacked on PR #11, contains the first Firebase ID-token verification boundary. It remains open and is not part of `main`; its API CI and CodeQL checks have been queued, with no passing result claimed.
 - Firebase Admin Python SDK is an implementation candidate. No Firebase project, project ID, service identity, credentials, billing configuration or live signed-token test has been provisioned.
 - The local API test harness for the Firebase candidate reported **19 passed, 1 skipped** using an isolated SDK test double. This validates the API boundary and error handling but is not a live Firebase integration or the actual GitHub Actions result.
 - The existing PostgreSQL-backed API CI and CodeQL checks have passed on earlier verified commits. New PR checks remain subject to current GitHub Actions results.
