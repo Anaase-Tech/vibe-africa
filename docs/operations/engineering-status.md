@@ -22,7 +22,7 @@ The candidate adds:
 - Defensive checks for the expected issuer, audience, subject and UID consistency.
 - HTTP 401 for missing/invalid/expired/revoked/disabled-user tokens and HTTP 503 when configuration or provider verification is unavailable.
 - `GET /auth/providers/firebase/identity`, a diagnostic route that returns only minimal provider identity claims and explicitly reports `platform_authorization: not_performed`.
-- Automated tests cover missing credentials, disabled configuration, invalid tokens, expired/revoked/disabled users, certificate-fetch/provider failures, issuer/audience/UID validation and revocation-check wiring.
+- Automated tests cover missing credentials, disabled configuration, invalid/expired/revoked/disabled-user tokens, invalid-argument/tenant-mismatch rejection, certificate-fetch/provider failures, issuer/audience/UID validation and revocation-check wiring.
 
 **Not implemented by this candidate:** Firebase client SDK integration, user registration, password/Google sign-in UI, local PostgreSQL account mapping, account linking/recovery, first-party sessions, workspace authorization, App Check or any creator feature.
 
