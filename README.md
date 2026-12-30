@@ -14,7 +14,7 @@ This repository is the single engineering source of truth. GitHub currently repo
 - PR #11 proposes the account/creator-workspace model and Firebase service boundaries. It remains open; its API CI and CodeQL runs were queued at the last status check. No passing result is claimed for those queued runs.
 - PR #12, stacked on PR #11, contains the first Firebase ID-token verification boundary. It remains open and is not part of `main`; its API CI and CodeQL checks have been queued, with no passing result claimed.
 - Firebase Admin Python SDK is an implementation candidate. No Firebase project, project ID, service identity, credentials, billing configuration or live signed-token test has been provisioned.
-- The local API test harness for the Firebase candidate reported **19 passed, 1 skipped** using an isolated SDK test double. This validates the API boundary and error handling but is not a live Firebase integration or the actual GitHub Actions result.
+- An earlier offline API harness reported **19 passed, 1 skipped** before two final Firebase regression tests were added (revoked-token rejection and certificate-fetch failure). The final PR head has not had a fresh complete test run; its GitHub checks remain queued. No live Firebase integration is claimed.
 - The existing PostgreSQL-backed API CI and CodeQL checks have passed on earlier verified commits. New PR checks remain subject to current GitHub Actions results.
 - Branch protection on `main` remains disabled; required status checks are not enforced.
 - Mobile application, web application, listener/creator registration, local account mapping, creator profiles, catalogue, licensed uploads, playback, subscriptions, creator payouts and production deployment are not yet implemented.
