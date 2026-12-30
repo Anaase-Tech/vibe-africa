@@ -1,102 +1,93 @@
-# Engineering status — 29 December 2026
+# Engineering status — 30 December 2026
 
 ## Verified repository state
 
-- GitHub repository: `Anaase-Tech/vibe-africa`.
-- Visibility reported by GitHub metadata: **Public**. This conflicts with accepted ADR-0002, which requires private visibility. Restore the private setting before treating the repository as a private engineering workspace.
-- Default branch: `main`.
+- GitHub repository: `Anaase-Tech/vibe-africa`; default branch: `main`.
+- GitHub metadata reports visibility **Public**. This conflicts with accepted ADR-0002; the owner is handling privacy settings separately.
 - Connected GitHub identity: `Berima1`; repository metadata returned admin, maintain and push permissions.
 - Bootstrap commit: `eded9b84d7a3bffe0b07497ca91b2c6939e77719`.
-- Latest application-code commit before documentation reconciliation: `2960a8d282a587deb8d1d489f06f05b1f4e4f591`, the squash merge of PR #8.
-- Documentation-only PR #9 merged as `b1320f9cb20b52c8bdfaa21ae3d59d037eb0a43b`; it changed the README, status/setup documents and checksums only.
-- GitHub's recursive tree endpoint returned the committed source tree. API, CI workflows and project documentation are present.
-- The logo and homepage concept images under `docs/brand/references/` are design references only, not production assets.
-- Backend liveness and database-backed readiness endpoints are implemented.
+- Latest `main` commit at this verification: `3a3ba8253e5a2d2b59a61ebcf12d8e23e54af26b`, a documentation-only squash merge of PR #10.
+- Latest application-code commit currently on `main`: `2960a8d282a587deb8d1d489f06f05b1f4e4f591`, the API test-isolation fix in PR #8.
+- PR #10 documentation correction was merged. Its pull-request API CI and CodeQL runs completed successfully before merge. The separate post-merge push runs `52820068423` (API CI) and `52820068403` (CodeQL) were still queued at the latest check.
+- PR #11, `docs/identity-access-model-2026-12-30`, is open against `main`. Its latest head is `544113b5df7576e9c8b5d604d18094c22c024d8a`. API CI run `52821678957` and CodeQL run `52821678960` were queued at the latest check, not passed.
+- PR #12, `feat/firebase-token-verification`, is open and stacked on PR #11. Its latest candidate head before this status-document correction is `55561b912bd42a7543d2e48a4f8100606f487a18`; it is not part of `main`.
 
-## Local test evidence
+## Current Firebase token-verification candidate
 
-The local API test run from the bootstrap source package was:
+The candidate adds:
+
+- Firebase Admin Python SDK dependency range `firebase-admin>=7.8,<7.9`.
+- Explicit settings: `VIBE_FIREBASE_AUTH_ENABLED` (default false), `VIBE_FIREBASE_PROJECT_ID`, and `VIBE_FIREBASE_CHECK_REVOKED` (default true).
+- Server-side Admin SDK verification using Application Default Credentials.
+- Defensive checks for the expected issuer, audience, subject and UID consistency.
+- HTTP 401 for missing/invalid/expired/revoked/disabled-user tokens and HTTP 503 when configuration or provider verification is unavailable.
+- `GET /auth/providers/firebase/identity`, a diagnostic route that returns only minimal provider identity claims and explicitly reports `platform_authorization: not_performed`.
+- Automated tests cover missing credentials, disabled configuration, invalid/expired/revoked/disabled-user tokens, invalid-argument/tenant-mismatch rejection, certificate-fetch/provider failures, issuer/audience/UID validation and revocation-check wiring.
+
+**Not implemented by this candidate:** Firebase client SDK integration, user registration, password/Google sign-in UI, local PostgreSQL account mapping, account linking/recovery, first-party sessions, workspace authorization, App Check or any creator feature.
+
+### Local verification limitation
+
+An earlier isolated offline harness reported:
 
 ```text
-python -m pytest -q
-4 passed, 1 skipped
+19 passed, 1 skipped
 ```
 
-The skipped test requires `VIBE_DATABASE_URL`; no PostgreSQL service was available in that local environment. The in-memory SQLite readiness test executes a real query, but does **not** replace PostgreSQL integration.
+That run preceded three later regression tests for revoked-token rejection, signing-certificate-fetch failure and tenant-mismatch classification. The final PR head has **not** had a fresh complete test run. The Firebase Admin SDK is represented by a local test double in the offline harness because this environment cannot reach package servers or a live Firebase project. This validates the FastAPI boundary and error-handling logic only; it does not prove Google's live token-signature verification, certificate retrieval, live revocation checks or project credentials.
 
-## GitHub Actions and API test findings
+### GitHub Actions runner queue observation
 
-### Initial bootstrap attempts
+- PR #11 API CI run `52821678957` and CodeQL run `52821678960` were created at 19:17 UTC and remain queued with no job steps recorded.
+- PR #12 has new API CI and CodeQL runs for its latest code/documentation candidate. Both are queued with no job steps recorded at the time of this update; the live PR description is the authoritative place for their current run IDs.
+- The post-PR #10 `main` runs `52820068423` (API CI) and `52820068403` (CodeQL) were also still queued at the latest verification.
+- GitHub Status records a runner-group-update incident on 30 December 2026 from 12:13 UTC, resolved at 16:21 UTC. The Vibe Africa runs above were created after that resolution; therefore this incident cannot be confirmed as the cause of the continuing queue. GitHub Status currently lists Actions as operational.
+- Cause of the current queue delay is **unknown**. No job has been reported as failed; no job steps have executed. Do not treat queued checks as passes or failures. Recheck GitHub Actions before merge.
 
-- API CI workflow ID `472959798`, initial push run `52523650372`.
-- CodeQL workflow ID `472959800`, initial push run `52523649998`.
+### Automated review status
 
-Both first attempts failed before a runner was assigned: `runner_id: 0`, empty runner name and no steps. Retrying those attempts produced the same signature. The original cause is not established; the available job logs were unavailable.
+- The Codex review bot did not complete its review of PR #11. Its attempt on commit `3f750460896d9cd5166c4346244c048b7829b66c` failed at 19:10:34 UTC; the bot then reported that its code-review usage limit had been reached.
+- The Codex review bot did not complete its review of PR #12. Its attempt on the earlier commit `edf229bee21e20c61c09ae6d87485acd20b5f8bd` failed at 19:31:48 UTC, followed by the same usage-limit notice. That commit is not the current PR #12 head.
+- These are review-tool failures, not successful reviews and not code findings. No successful Codex review is recorded for either current PR head. Do not treat the bot comments as approval.
 
-### Runner isolation probe
+No Firebase project, service account, workload identity, billing account, storage bucket or production environment has been configured. The project owner must create a separate development Firebase project before a live token test.
 
-The minimal runner probe in PR #7 used only `ubuntu-latest` and built-in shell/runtime commands. Both runs passed:
+## Historical CI evidence
 
-- Push run `52527668413`: **success**.
-- Pull-request run `52527689892`: **success**.
+The following results remain verified for the corresponding historical commits:
 
-The runner log confirms a real GitHub-hosted Ubuntu 26.04 x64 runner. This demonstrates that a hosted runner could be allocated for the repository at the time of those runs. PR #7 was closed unmerged after the diagnostic objective was met.
+- PR #8 candidate `cd33e3badf435d8f53516917955948d4073257c9`: API CI run `52527929654` passed (5 passed, 1 warning); CodeQL run `52527929611` passed.
+- PR #8 merge commit `2960a8d282a587deb8d1d489f06f05b1f4e4f591`: API CI run `52528146814` passed; CodeQL run `52528146739` passed.
+- Documentation-only PR #9 merge commit `b1320f9cb20b52c8bdfaa21ae3d59d037eb0a43b`: API CI run `52528907968` passed; CodeQL run `52528908092` passed.
+- PR #10 pull-request API CI run `52529548195` and CodeQL run `52529548211` completed successfully before merge.
 
-### API CI test defect and repair
+Earlier bootstrap runner-allocation failures and the successful runner diagnostic probe are retained in the repository's historical audit trail and prior status records. The original cause of the first runner-allocation failures remains unknown.
 
-API CI run `52527689984` on the runner-probe PR successfully started PostgreSQL 18.7, installed dependencies and executed tests. It reported **2 failed, 3 passed**.
+## Branch protection and repository privacy
 
-Both failures were test isolation defects: the CI job sets `VIBE_DATABASE_URL` for the PostgreSQL integration test, and tests intended to model a missing database unintentionally inherited that environment variable through Pydantic Settings.
-
-PR #8 corrected the tests by explicitly passing `database_url=None` in the no-database cases. This left the real configured-database integration test unchanged.
-
-PR #8 verification on candidate commit `cd33e3badf435d8f53516917955948d4073257c9`:
-
-- API CI run `52527929654`: **success**; test output was `5 passed, 1 warning`.
-- CodeQL run `52527929611`: **success**.
-
-PR #8 was merged as commit `2960a8d282a587deb8d1d489f06f05b1f4e4f591`.
-
-### Post-merge verification
-
-On the exact merge commit `2960a8d282a587deb8d1d489f06f05b1f4e4f591`:
-
-- API CI push run `52528146814`: **success**.
-- CodeQL push run `52528146739`: **success**.
-
-The PR #8 application-code merge commit is verified by both automated workflows.
-
-### Documentation reconciliation merge verification
-
-Documentation-only PR #9 was merged as `b1320f9cb20b52c8bdfaa21ae3d59d037eb0a43b`. On that exact `main` commit:
-
-- API CI push run `52528907968`: **success**.
-- CodeQL push run `52528908092`: **success**.
-
-The latest documented code-bearing change remains PR #8; PR #9 did not modify runtime code or dependencies.
-
-## Branch protection status
-
-Branch protection for `main` is **disabled**. GitHub branch metadata reports `protected: false`, protection `enabled: false`, and no required status checks. Configure pull requests, required API CI and CodeQL checks, resolved review conversations, and blocked force-pushes before continuing feature delivery.
+Branch protection for `main` remains **disabled**. GitHub reports `protected: false`, no required status checks and no enforced review conversation resolution. The owner plans to handle repository privacy separately; no claim is made that the private setting has been applied.
 
 ## Not implemented / not production ready
 
-- Mobile application and web application.
-- Listener and creator account flows, real authentication and authorization.
-- Creator uploads, catalogue ingestion, licensed media processing, playback and CDN delivery.
-- Subscriptions, payments, royalty calculations, creator payouts and reconciliation.
-- Production database deployment, object storage, observability, backup and recovery.
-- Public production deployment.
+- Android mobile application and responsive web application.
+- Local listener/creator accounts, account linking and full authentication flows.
+- Creator workspaces, memberships, permission storage and server-side creator authorization.
+- Catalogue ingestion, rights review, media upload/processing, playback and CDN delivery.
+- Subscriptions, payments, royalty accounting, creator payouts and reconciliation.
+- Production PostgreSQL infrastructure, object storage, observability, backups and recovery.
+- Production deployment and physical Samsung Galaxy A04e acceptance.
 
-No customer accounts, real catalogue, working playback, payment processing, creator payout, Android APK or production service is claimed to exist.
+No real user accounts, licensed catalogue, working playback, payment processing, creator payout, installable APK or production service is claimed to exist.
 
 ## Immediate next steps
 
-1. Restore private repository visibility in accordance with ADR-0002.
-2. Enable and verify branch protection for `main`, requiring the passing API CI and CodeQL checks.
-3. Review Dependabot updates and add a reproducible dependency lockfile before production build work.
-4. Complete the domain model and security design before implementing real account, creator and rights workflows.
-5. Continue with small pull requests and exact commit-level evidence. Do not merge while required checks are failing, pending or missing.
+1. Obtain successful API CI and CodeQL results for PR #11; do not merge while their checks remain queued or missing.
+2. Complete API CI and CodeQL for the Firebase token-verification feature PR.
+3. Obtain a completed review of the current PR heads; the previous Codex review attempts were blocked by the review service's usage limit.
+4. Provision a development Firebase project and managed server identity, then run a live signed-token proof of concept.
+5. Add PostgreSQL migrations and local account/authentication-identity mapping after the identity model review.
+6. Implement genuine registration, account recovery, creator workspaces and authorization in small reviewed PRs.
+7. Continue to protect secrets, preserve exact evidence and keep all status claims aligned with tested commits.
 
 ## Engineering rule
 

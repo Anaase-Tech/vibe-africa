@@ -26,7 +26,7 @@ Keep PostgreSQL as Vibe Africa's authoritative system of record. Firebase must n
 
 1. The Android or web client signs in through the Firebase Authentication SDK.
 2. The client sends its Firebase ID token to FastAPI using an authorization bearer token.
-3. FastAPI verifies the token with the Firebase Admin SDK for the configured project. Verification must reject malformed, expired, incorrectly signed, wrong-project or disabled-user credentials. Revocation checks must be used where required by the session-risk policy.
+3. FastAPI verifies the token with the Firebase Admin SDK for the configured project. Verification must reject malformed, expired, incorrectly signed, wrong-project, wrong-tenant or disabled-user credentials. Revocation checks must be used where required by the session-risk policy.
 4. The API maps the verified Firebase project issuer and stable Firebase UID to a local `auth_identities` record using the existing proposed identity model.
 5. The API loads the local account and checks account status, workspace membership, resource ownership and the exact permission required for the operation.
 6. Rights, publication, territory, age policy and audience entitlement checks remain independent.
@@ -34,6 +34,18 @@ Keep PostgreSQL as Vibe Africa's authoritative system of record. Firebase must n
 Do not authorize from a client-supplied UID, email, phone number, workspace ID, role or Firebase custom claim. Do not store a Firebase service-account JSON key in Git, app bundles, CI logs or chat. Prefer workload identity or managed service credentials in the selected hosting environment; otherwise use a narrowly scoped secret manager entry and a documented rotation procedure.
 
 The local identity mapping remains provider-shaped but portable: issuer + subject. This makes a future migration away from Firebase possible without using email or phone as a permanent identifier.
+
+## Current API proof-of-concept boundary
+
+A backend-only verification slice is being implemented in `services/api`:
+
+- `GET /auth/providers/firebase/identity` accepts a Firebase ID token in the HTTP Bearer authorization header.
+- The Firebase Admin Python SDK verifies the token signature, expiry and configured project. Revocation/disabled-user checking is enabled by default and can be configured explicitly.
+- The API then checks the expected Firebase issuer, audience, subject and UID consistency and returns only the issuer, UID and email-verification boolean.
+- The route reports `platform_authorization: not_performed`. It does not create a Vibe Africa account, link to PostgreSQL, issue a first-party session, grant a role or authorize any creator/audience action.
+- Firebase authentication is disabled by default. Enabling it requires `VIBE_FIREBASE_AUTH_ENABLED=true`, `VIBE_FIREBASE_PROJECT_ID` and server-side Application Default Credentials.
+
+The automated tests use an injected verifier and an SDK test double to exercise HTTP failure behaviour and claim validation. They do not prove that a live Firebase project, service identity, signed token or real revocation query has been configured successfully. Live Firebase validation remains a required proof-of-concept gate.
 
 ## App Check
 
