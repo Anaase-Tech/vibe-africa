@@ -30,7 +30,7 @@ Direct pushes to main and force-pushes to shared branches are prohibited. A queu
 
 The existing API CI and CodeQL workflows have historically caught real PostgreSQL test-isolation defects and passed on earlier verified commits. The next hardening proposal is in branch ci/security-quality-gates-2026-12-31.
 
-The proposed CI gate adds PostgreSQL-backed API tests, Ruff, Bandit, pip-audit, Gitleaks secret scanning, Dependency Review, a production Docker build and Trivy image scanning. CodeQL is expanded to both Python and GitHub Actions workflow code. Workflow actions are pinned to full commit SHAs.
+The proposed CI gate adds PostgreSQL-backed API tests, Ruff, Bandit, pip-audit, Gitleaks secret scanning, a production Docker build and Trivy image scanning. The optional GitHub Dependency Review action was tested but returned HTTP 403 from the dependency-review API; it is excluded from the required gate until access is resolved. CodeQL is expanded to both Python and GitHub Actions workflow code. Workflow actions are pinned to full commit SHAs.
 
 Proposed required checks after the hardening change is approved and merged:
 

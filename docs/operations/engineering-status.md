@@ -12,12 +12,12 @@
 
 | PR | Scope | State | Verified status |
 |---|---|---|---|
-| #11 | Identity and creator-workspace model | Open | API CI 52821678957 and CodeQL 52821678960 were queued at the latest status check; not passed. |
-| #12 | Firebase ID-token verification | Open, stacked on #11 | Head bbf89613291a9a562798e831cb23689f762ee576; API CI 52829527425 and CodeQL 52829527339 were queued; not passed. |
-| #13 | PostgreSQL identity/workspace schema proposal | Draft, stacked on #11 | Documentation only; API CI 52829052329 and CodeQL 52829052331 were queued; not passed. |
-| CI hardening | Quality/security gate and staged CD design | Branch ci/security-quality-gates-2026-12-31 | Proposed change; must pass its own checks and review before merge. |
+| #11 | Identity and creator-workspace model | Open | API CI run 52821678957 and CodeQL run 52821678960 completed successfully on the PR head. |
+| #12 | Firebase ID-token verification | Open, stacked on #11 | Head bbf89613291a9a562798e831cb23689f762ee576; API CI run 52829527425 and CodeQL run 52829527339 completed successfully. |
+| #13 | PostgreSQL identity/workspace schema proposal | Draft, stacked on #11 | Documentation only; API CI run 52829052329 and CodeQL run 52829052331 completed successfully. |
+| #14 | CI hardening | Draft | First API CI attempt failed on two Ruff findings and Dependency Review returned HTTP 403; Gitleaks passed and CodeQL passed. Fixes are being tested in a new commit. |
 
-The latest status observations for PRs #11–#13 showed their workflow jobs still queued with no job steps executed. The exact cause of the runner queue delay has not been established. Do not treat a queued result as a pass or failure.
+PRs #11, #12 and #13 now have successful API CI and CodeQL checks on their recorded heads. PR #14's first hardening run started successfully; its concrete findings are recorded below. The earlier runner-queue delays are not a blocker for this run.
 
 ## Current implementation truth
 
@@ -32,13 +32,24 @@ The latest status observations for PRs #11–#13 showed their workflow jobs stil
 
 The current mainline workflow baseline runs PostgreSQL API tests and Python CodeQL. The hardening branch proposes:
 
-- One aggregate required CI gate covering PostgreSQL tests, Ruff, Bandit, pip-audit, Gitleaks, Dependency Review, Docker build and Trivy image scan.
+- One aggregate required CI gate covering PostgreSQL tests, Ruff, Bandit, pip-audit, Gitleaks, Docker build and Trivy image scan. The optional Dependency Review action returned HTTP 403 and is removed from the required workflow pending investigation.
 - CodeQL for Python and GitHub Actions workflow code using the extended security queries.
 - Full commit-SHA pins for GitHub Actions, read-only job permissions, disabled checkout credential persistence, per-PR concurrency and timeouts.
 - Dependabot coverage for Python dependencies, Docker base images and GitHub Actions.
 - A staged CD strategy. Production CD remains deferred until a hosting target, database, staging/prod environments, identity, budget and rollback process are selected.
 
 Expected branch protection contexts after a successful run and merge are API CI / Required CI Gate and CodeQL / Analyze Python and Actions. The owner must configure branch protection and Actions administration settings in the repository UI, then re-read to confirm they are active. The connected integration cannot write those repository-admin settings.
+
+## PR #14 first hardening run — findings
+
+On commit `398afa0adcbc986fb4380243aaad7492e042a5cf`:
+
+- API CI run `52984668746` failed. Ruff reported two fixable findings: import `AsyncIterator` from `collections.abc` and remove quotes from the `Settings` return annotation. Later API tests, Bandit, pip-audit and container build/scan were skipped because lint stopped the job.
+- Secret scanning passed: Gitleaks 8.30.1 downloaded and passed its pinned SHA-256 check, then found no secrets in the candidate commit range.
+- Dependency Review failed with HTTP 403 from GitHub's dependency-review API; this is an access/API integration failure, not a clean dependency verdict. It is removed from the mandatory gate until the root cause is resolved.
+- CodeQL run `52984668713` passed, analyzing Python and GitHub Actions.
+
+The two Ruff findings are being corrected. The next run must execute the remaining API security and image checks before merge.
 
 ## Historical CI evidence
 
@@ -50,7 +61,7 @@ Historical passing results apply only to their recorded commits.
 
 ## Immediate gates
 
-1. Verify the CI-hardening branch's exact workflow and security-check results.
+1. Re-run PR #14 after the Ruff fixes and removal of the blocked Dependency Review job; confirm PostgreSQL tests, Bandit, pip-audit and Trivy all execute and pass.
 2. Review and merge the hardening PR only after its required checks pass; do not bypass queued or missing jobs.
 3. Configure main branch protection and GitHub Actions settings in the repository UI, then re-read to confirm they are active.
 4. Re-run PR #11, #12 and #13 against the hardened mainline before merge.

@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = Field(default=None, repr=False)
 
     @model_validator(mode="after")
-    def require_database_in_production(self) -> "Settings":
+    def require_database_in_production(self) -> Settings:
         if self.environment == "production" and self.database_url is None:
             raise ValueError("VIBE_DATABASE_URL is required in production")
         return self

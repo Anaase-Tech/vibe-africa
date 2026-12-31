@@ -19,7 +19,7 @@ The API CI workflow is designed to run for pull requests, pushes to main, merge-
 | Code quality | Ruff linting and Python compilation. | Lint or compilation error. |
 | Python security | Bandit scans application source. | Medium-or-higher severity finding at medium-or-higher confidence. |
 | Dependency security | pip-audit checks the resolved installed dependency set. | Known vulnerability or dependency collection failure. |
-| Dependency changes | Dependency Review evaluates pull-request dependency changes. | New runtime/development vulnerability rated moderate or higher. |
+| Dependency security | pip-audit checks resolved installed dependencies; Dependabot proposes Python, Docker and GitHub Actions updates. | Known vulnerability, dependency collection failure or unreviewed update. |
 | Secret detection | Gitleaks scans changed commits, with scheduled full-history scans. The downloaded CLI archive is verified against a pinned SHA-256 digest. | Any detected secret. |
 | Container build | Build the production API Dockerfile on every candidate. | Build failure. |
 | Container security | Trivy scans OS and library packages in the built image. | Fixable high or critical vulnerability. |
@@ -31,7 +31,7 @@ The proposed required status checks for main are:
 - API CI / Required CI Gate
 - CodeQL / Analyze Python and Actions
 
-The Dependency Review and Gitleaks jobs are dependencies of the first check. CodeQL remains a separate required status, so the API gate cannot mask a failed static-analysis run.
+Gitleaks is a dependency of the aggregate gate. CodeQL remains a separate required status, so the API gate cannot mask a failed static-analysis run.
 
 ### Action and token hardening
 
@@ -42,6 +42,10 @@ The Dependency Review and Gitleaks jobs are dependencies of the first check. Cod
 - Concurrency cancels stale runs for a branch or pull request, and jobs have timeouts.
 - CI uses hosted runners and does not receive production secrets.
 - The Gitleaks Action was not adopted because the repository belongs to an organization and that separate Action has an organization licensing requirement. CI instead downloads the Gitleaks CLI release and verifies its pinned artifact digest before execution.
+
+### Dependency Review API blocker
+
+The first PR #14 run attempted the official Dependency Review action. GitHub returned HTTP 403 from the dependency-review API endpoint, so the action did not produce a dependency-risk assessment. It has been removed from the required workflow rather than treating the failure as a pass. The root cause remains unresolved and needs separate owner-side verification. Until the action completes successfully, use `pip-audit --strict` on the resolved installed set and Dependabot alerts/updates. Reintroduce Dependency Review only after a successful test on this repository.
 
 ## 3. GitHub repository settings still required
 

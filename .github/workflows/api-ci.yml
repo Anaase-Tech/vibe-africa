@@ -132,24 +132,6 @@ jobs:
             "$RUNNER_TEMP/gitleaks" --no-banner git --redact --exit-code 1 .
           fi
 
-  dependency-review:
-    name: Dependency review
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    steps:
-      - name: Review dependency changes
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
-        with:
-          fail-on-severity: moderate
-          fail-on-scopes: runtime, development
-          vulnerability-check: true
-          license-check: false
-          comment-summary-in-pr: never
-          retry-on-snapshot-warnings: true
 
   required-gate:
     name: Required CI Gate
@@ -157,7 +139,6 @@ jobs:
     needs:
       - api-tests
       - secret-scan
-      - dependency-review
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -167,19 +148,11 @@ jobs:
         env:
           API_RESULT: ${{ needs.api-tests.result }}
           SECRET_RESULT: ${{ needs.secret-scan.result }}
-          DEPENDENCY_RESULT: ${{ needs.dependency-review.result }}
-          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
           printf 'API tests and image scan: %s\n' "$API_RESULT"
           printf 'Secret scan: %s\n' "$SECRET_RESULT"
-          printf 'Dependency review: %s\n' "$DEPENDENCY_RESULT"
 
           [[ "$API_RESULT" == "success" ]]
           [[ "$SECRET_RESULT" == "success" ]]
 
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            [[ "$DEPENDENCY_RESULT" == "success" ]]
-          else
-            [[ "$DEPENDENCY_RESULT" == "success" || "$DEPENDENCY_RESULT" == "skipped" ]]
-          fi
