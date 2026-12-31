@@ -1,4 +1,4 @@
-FROM python:3.13-slim
+FROM python:3.13.18-slim-trixie
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -9,7 +9,8 @@ WORKDIR /app
 COPY pyproject.toml ./
 COPY src ./src
 
-RUN python -m pip install --no-cache-dir . \
+RUN python -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1" \
+    && python -m pip install --no-cache-dir . \
     && useradd --create-home --uid 10001 appuser
 
 USER 10001:10001

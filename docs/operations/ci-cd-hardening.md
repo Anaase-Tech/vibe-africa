@@ -108,7 +108,7 @@ Continue the engineering protocol:
 
 1. Audit: inspect the exact diff, workflow permissions, action pins, package additions and threat impact.
 2. Fix: correct concrete findings; do not hide them with broad ignore rules.
-3. Verify: run PostgreSQL CI, secret scan, dependency review, CodeQL and container scanning on the exact head commit.
+3. Verify: run PostgreSQL CI, secret scan, pip-audit, CodeQL and container scanning on the exact head commit.
 4. Confirm: inspect job results and logs, confirm the required branch rules are active, and verify the review conversation is complete.
 5. Merge: use squash merge only after all required checks have passed.
 6. Post-merge: confirm push checks on the merge commit and verify the expected repository state.

@@ -25,6 +25,18 @@ References:
 - Starlette request-form resource exhaustion advisory: https://osv.dev/vulnerability/PYSEC-2026-249
 - Starlette HTTP endpoint method dispatch advisory: https://vulnerability.circl.lu/vuln/pysec-2026-2280
 
+## Container vulnerability remediation
+
+The first production-image scan found five high-severity Python-package vulnerability records in three packages:
+
+| Package | Resolved image version | Minimum fixed version |
+|---|---:|---:|
+| msgpack | 1.1.2 | 1.2.3 (also resolves GHSA-6v7p-g79w-8964 requiring at least 1.2.1) |
+| setuptools | 70.3.0 | 78.1.1 |
+| urllib3 | 2.7.0 | 2.8.0 |
+
+The project now sets minimum dependency constraints for msgpack and urllib3, raises the build-system setuptools minimum, and upgrades setuptools in the runtime image. The production Docker base uses the explicit Python 3.13.18 slim Trixie tag. These are proposed remediation changes and remain subject to a fresh Trivy scan; they are not considered resolved until that scan passes.
+
 ## CI action version evidence reviewed
 
 - GitHub `actions/checkout` release history: https://github.com/actions/checkout/releases

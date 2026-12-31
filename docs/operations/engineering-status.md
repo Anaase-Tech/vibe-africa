@@ -40,7 +40,7 @@ The current mainline workflow baseline runs PostgreSQL API tests and Python Code
 
 Expected branch protection contexts after a successful run and merge are API CI / Required CI Gate and CodeQL / Analyze Python and Actions. The owner must configure branch protection and Actions administration settings in the repository UI, then re-read to confirm they are active. The connected integration cannot write those repository-admin settings.
 
-## PR #14 first hardening run — findings
+## PR #14 hardening runs — findings
 
 On commit `398afa0adcbc986fb4380243aaad7492e042a5cf`:
 
@@ -49,7 +49,7 @@ On commit `398afa0adcbc986fb4380243aaad7492e042a5cf`:
 - Dependency Review failed with HTTP 403 from GitHub's dependency-review API; this is an access/API integration failure, not a clean dependency verdict. It is removed from the mandatory gate until the root cause is resolved.
 - CodeQL run `52984668713` passed, analyzing Python and GitHub Actions.
 
-The second candidate fixed the Ruff import order; Ruff and Bandit then passed. pip-audit found 10 vulnerability records for Starlette 0.52.1, resolved through FastAPI 0.128.8. The third-party dependency export now works, so this is a real vulnerable dependency rather than an audit-tool false positive. FastAPI and Starlette are being upgraded together to FastAPI 0.170.8 and Starlette 1.11.2; later PostgreSQL tests and the container scan have not yet run on a passing dependency-audit candidate.
+The second candidate fixed the Ruff import order. A later API CI run on commit `411edc2da97f3a3ac497a7ef37d231ecef42835e` passed dependency installation, pip check, Ruff, Bandit, strict pip-audit, compileall and PostgreSQL tests. The production Docker build also passed. CodeQL run `52986931540` and Gitleaks passed. Trivy then found five high-severity vulnerability records across `msgpack 1.1.2`, `setuptools 70.3.0` and `urllib3 2.7.0`; its container scan correctly failed the aggregate gate. These findings are being remediated with minimum safe versions in `pyproject.toml` and the Dockerfile. The new candidate must pass Trivy before merge.
 
 ## Historical CI evidence
 
@@ -61,7 +61,7 @@ Historical passing results apply only to their recorded commits.
 
 ## Immediate gates
 
-1. Re-run PR #14 after the Ruff fixes and removal of the blocked Dependency Review job; confirm PostgreSQL tests, Bandit, pip-audit and Trivy all execute and pass.
+1. Re-run PR #14 after the container dependency fixes; confirm strict pip-audit, PostgreSQL tests, Docker build, Trivy and CodeQL all pass on the exact latest head.
 2. Review and merge the hardening PR only after its required checks pass; do not bypass queued or missing jobs.
 3. Configure main branch protection and GitHub Actions settings in the repository UI, then re-read to confirm they are active.
 4. Re-run PR #11, #12 and #13 against the hardened mainline before merge.
