@@ -18,7 +18,7 @@ The API CI workflow is designed to run for pull requests, pushes to main, merge-
 | API and PostgreSQL | Run the API test suite against PostgreSQL 18.7, not only SQLite. | Any failed test or unavailable database. |
 | Code quality | Ruff linting and Python compilation. | Lint or compilation error. |
 | Python security | Bandit scans application source. | Medium-or-higher severity finding at medium-or-higher confidence. |
-| Dependency security | pip-audit checks the resolved installed dependency set. | Known vulnerability or dependency collection failure. |
+| Dependency security | pip-audit checks the resolved installed dependency set. The API project is installed as a regular wheel (not editable) so the auditor can inspect its package metadata. | Known vulnerability or dependency collection failure. |
 | Dependency security | pip-audit checks resolved installed dependencies; Dependabot proposes Python, Docker and GitHub Actions updates. | Known vulnerability, dependency collection failure or unreviewed update. |
 | Secret detection | Gitleaks scans changed commits, with scheduled full-history scans. The downloaded CLI archive is verified against a pinned SHA-256 digest. | Any detected secret. |
 | Container build | Build the production API Dockerfile on every candidate. | Build failure. |
