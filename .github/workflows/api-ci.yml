@@ -93,9 +93,15 @@ jobs:
         run: |
           docker run --rm --entrypoint python vibe-africa-api:ci -c 'import importlib.metadata as m; names=("msgpack", "setuptools", "urllib3", "fastapi", "starlette"); [print(f"{name}=={m.version(name)}") for name in names]'
 
-      - name: Locate all vulnerable Python package metadata in the image
+      - name: Inspect production image layer history
         run: |
-          docker run --rm --entrypoint sh vibe-africa-api:ci -c '
+          docker image inspect --format 'rootfs_layers={{json .RootFS.Layers}}' vibe-africa-api:ci
+          docker history --no-trunc vibe-africa-api:ci
+
+      - name: Inspect Python package metadata in the base image
+        run: |
+          base_image="$(sed -n 's/^FROM //p' services/api/Dockerfile | head -n 1)"
+          docker run --rm --user 0 --entrypoint sh "$base_image" -c '
             set -eu
             for root in /usr/local/lib /usr/lib /opt /root; do
               [ -d "$root" ] || continue
