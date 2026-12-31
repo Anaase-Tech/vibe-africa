@@ -13,12 +13,18 @@ dependencies = [
   "sqlalchemy>=2.0.50,<2.1",
   "pydantic-settings>=2.14,<2.15",
   "psycopg[binary]>=3.3,<4",
+  "firebase-admin>=7.8,<7.9",
 ]
 
 [project.optional-dependencies]
 test = [
   "pytest>=9.0,<9.1",
   "httpx>=0.28,<0.29",
+]
+quality = [
+  "bandit>=1.9,<2",
+  "pip-audit==2.10.1",
+  "ruff==0.17.8",
 ]
 
 [tool.setuptools]
