@@ -67,9 +67,16 @@ jobs:
         working-directory: services/api
         run: bandit -q -r src --severity-level medium --confidence-level medium
 
+      - name: Export resolved third-party dependency set
+        run: |
+          set -euo pipefail
+          python -m pip freeze --all \
+            | grep -Eiv '^vibe[-_]africa[-_]api([= @]|$)' \
+            > "$RUNNER_TEMP/dependency-audit.txt"
+          test -s "$RUNNER_TEMP/dependency-audit.txt"
+
       - name: Audit resolved Python dependencies
-        working-directory: services/api
-        run: pip-audit --strict
+        run: pip-audit --strict --requirement "$RUNNER_TEMP/dependency-audit.txt"
 
       - name: Compile Python sources
         working-directory: services/api

@@ -18,7 +18,7 @@ The API CI workflow is designed to run for pull requests, pushes to main, merge-
 | API and PostgreSQL | Run the API test suite against PostgreSQL 18.7, not only SQLite. | Any failed test or unavailable database. |
 | Code quality | Ruff linting and Python compilation. | Lint or compilation error. |
 | Python security | Bandit scans application source. | Medium-or-higher severity finding at medium-or-higher confidence. |
-| Dependency security | pip-audit checks the resolved installed dependency set. The API project is installed as a regular wheel (not editable) so the auditor can inspect its package metadata. | Known vulnerability or dependency collection failure. |
+| Dependency security | pip-audit checks a fully resolved, pinned requirements export of all installed third-party packages, excluding only the unpublished local application package. | Known vulnerability or dependency collection failure. | Known vulnerability or dependency collection failure. |
 | Dependency security | pip-audit checks resolved installed dependencies; Dependabot proposes Python, Docker and GitHub Actions updates. | Known vulnerability, dependency collection failure or unreviewed update. |
 | Secret detection | Gitleaks scans changed commits, with scheduled full-history scans. The downloaded CLI archive is verified against a pinned SHA-256 digest. | Any detected secret. |
 | Container build | Build the production API Dockerfile on every candidate. | Build failure. |
@@ -45,7 +45,7 @@ Gitleaks is a dependency of the aggregate gate. CodeQL remains a separate requir
 
 ### Dependency Review API blocker
 
-The first PR #14 run attempted the official Dependency Review action. GitHub returned HTTP 403 from the dependency-review API endpoint, so the action did not produce a dependency-risk assessment. It has been removed from the required workflow rather than treating the failure as a pass. The root cause remains unresolved and needs separate owner-side verification. Until the action completes successfully, use `pip-audit --strict` on the resolved installed set and Dependabot alerts/updates. Reintroduce Dependency Review only after a successful test on this repository.
+The first PR #14 run attempted the official Dependency Review action. GitHub returned HTTP 403 from the dependency-review API endpoint, so the action did not produce a dependency-risk assessment. It has been removed from the required workflow rather than treating the failure as a pass. The root cause remains unresolved and needs separate owner-side verification. Until the action completes successfully, use `pip-audit --strict --requirement` on a fully resolved `pip freeze` export of third-party packages (excluding only the unpublished local Vibe Africa package) and Dependabot alerts/updates. Reintroduce Dependency Review only after a successful test on this repository.
 
 ## 3. GitHub repository settings still required
 
