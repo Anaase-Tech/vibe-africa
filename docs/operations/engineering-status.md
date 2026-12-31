@@ -49,7 +49,7 @@ On commit `398afa0adcbc986fb4380243aaad7492e042a5cf`:
 - Dependency Review failed with HTTP 403 from GitHub's dependency-review API; this is an access/API integration failure, not a clean dependency verdict. It is removed from the mandatory gate until the root cause is resolved.
 - CodeQL run `52984668713` passed, analyzing Python and GitHub Actions.
 
-The two Ruff findings are being corrected. The next run must execute the remaining API security and image checks before merge.
+The first retry after the source fixes found one remaining Ruff import-order issue in the new collections.abc import; this is being corrected as a formatting-only change. The API security and image checks have not yet run on a passing lint candidate.
 
 ## Historical CI evidence
 
