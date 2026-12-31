@@ -89,6 +89,10 @@ jobs:
       - name: Build production API container
         run: docker build --pull --tag vibe-africa-api:ci --file services/api/Dockerfile services/api
 
+      - name: Report active production Python package versions
+        run: |
+          docker run --rm --entrypoint python vibe-africa-api:ci -c 'import importlib.metadata as m; names=("msgpack", "setuptools", "urllib3", "fastapi", "starlette"); print("\\n".join(f"{name}=={m.version(name)}" for name in names))'
+
       - name: Scan production API container
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -100,8 +104,48 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
-          format: table
+          format: json
+          output: trivy-results.json
           cache: false
+
+      - name: Summarize production image vulnerabilities
+        if: always()
+        run: |
+          if [[ ! -f trivy-results.json ]]; then
+            echo "Trivy did not produce a JSON report." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("trivy-results.json").read_text())
+          rows = []
+          for result in report.get("Results") or []:
+              for finding in result.get("Vulnerabilities") or []:
+                  rows.append({
+                      "target": result.get("Target"),
+                      "type": result.get("Type"),
+                      "package": finding.get("PkgName"),
+                      "installed": finding.get("InstalledVersion"),
+                      "fixed": finding.get("FixedVersion"),
+                      "id": finding.get("VulnerabilityID"),
+                      "severity": finding.get("Severity"),
+                      "path": finding.get("PkgPath") or finding.get("PkgIdentifier", {}).get("PURL"),
+                  })
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          with summary.open("a") as out:
+              out.write("## Production image vulnerability details\\n\\n")
+              if rows:
+                  out.write("| Severity | Package | Installed | Fixed | Advisory | Target | Package path |\\n")
+                  out.write("|---|---|---:|---:|---|---|---|\\n")
+                  for row in rows:
+                      out.write("| {severity} | {package} | {installed} | {fixed} | {id} | {target} | {path} |\\n".format(**row))
+              else:
+                  out.write("No high or critical findings reported.\\n")
+          for row in rows:
+              print(json.dumps(row, sort_keys=True))
+          PY
 
   secret-scan:
     name: Secret scan (Gitleaks)
