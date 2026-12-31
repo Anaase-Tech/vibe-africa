@@ -91,7 +91,7 @@ jobs:
 
       - name: Report active production Python package versions
         run: |
-          docker run --rm --entrypoint python vibe-africa-api:ci -c 'import importlib.metadata as m; names=("msgpack", "setuptools", "urllib3", "fastapi", "starlette"); print("\\n".join(f"{name}=={m.version(name)}" for name in names))'
+          docker run --rm --entrypoint python vibe-africa-api:ci -c 'import importlib.metadata as m; names=("msgpack", "setuptools", "urllib3", "fastapi", "starlette"); [print(f"{name}=={m.version(name)}") for name in names]'
 
       - name: Scan production API container
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -117,6 +117,7 @@ jobs:
           fi
           python - <<'PY'
           import json
+          import os
           from pathlib import Path
 
           report = json.loads(Path("trivy-results.json").read_text())
@@ -131,18 +132,19 @@ jobs:
                       "fixed": finding.get("FixedVersion"),
                       "id": finding.get("VulnerabilityID"),
                       "severity": finding.get("Severity"),
-                      "path": finding.get("PkgPath") or finding.get("PkgIdentifier", {}).get("PURL"),
+                      "path": finding.get("PkgPath") or (finding.get("PkgIdentifier") or {}).get("PURL"),
                   })
           summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          newline = chr(10)
           with summary.open("a") as out:
-              out.write("## Production image vulnerability details\\n\\n")
+              out.write("## Production image vulnerability details" + newline * 2)
               if rows:
-                  out.write("| Severity | Package | Installed | Fixed | Advisory | Target | Package path |\\n")
-                  out.write("|---|---|---:|---:|---|---|---|\\n")
+                  out.write("| Severity | Package | Installed | Fixed | Advisory | Target | Package path |" + newline)
+                  out.write("|---|---|---:|---:|---|---|---|" + newline)
                   for row in rows:
-                      out.write("| {severity} | {package} | {installed} | {fixed} | {id} | {target} | {path} |\\n".format(**row))
+                      out.write("| {severity} | {package} | {installed} | {fixed} | {id} | {target} | {path} |".format(**row) + newline)
               else:
-                  out.write("No high or critical findings reported.\\n")
+                  out.write("No high or critical findings reported." + newline)
           for row in rows:
               print(json.dumps(row, sort_keys=True))
           PY
