@@ -44,12 +44,12 @@ Expected branch protection contexts after a successful run and merge are API CI 
 
 On commit `398afa0adcbc986fb4380243aaad7492e042a5cf`:
 
-- API CI run `52984668746` failed. Ruff reported two fixable findings: import `AsyncIterator` from `collections.abc` and remove quotes from the `Settings` return annotation. Later API tests, Bandit, pip-audit and container build/scan were skipped because lint stopped the job.
+- API CI run `52984668746` failed on two Ruff findings: import `AsyncIterator` from `collections.abc` and remove quotes from the `Settings` return annotation. Those source fixes are now in the branch.
 - Secret scanning passed: Gitleaks 8.30.1 downloaded and passed its pinned SHA-256 check, then found no secrets in the candidate commit range.
 - Dependency Review failed with HTTP 403 from GitHub's dependency-review API; this is an access/API integration failure, not a clean dependency verdict. It is removed from the mandatory gate until the root cause is resolved.
 - CodeQL run `52984668713` passed, analyzing Python and GitHub Actions.
 
-The first retry after the source fixes found one remaining Ruff import-order issue in the new collections.abc import; this is being corrected as a formatting-only change. The API security and image checks have not yet run on a passing lint candidate.
+The second candidate fixed the Ruff import order; Ruff and Bandit then passed. pip-audit found 10 vulnerability records for Starlette 0.52.1, resolved through FastAPI 0.128.8. The third-party dependency export now works, so this is a real vulnerable dependency rather than an audit-tool false positive. FastAPI and Starlette are being upgraded together to FastAPI 0.170.8 and Starlette 1.11.2; later PostgreSQL tests and the container scan have not yet run on a passing dependency-audit candidate.
 
 ## Historical CI evidence
 
