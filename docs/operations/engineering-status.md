@@ -1,103 +1,91 @@
-# Engineering status — 29 December 2026
+# Engineering status — 31 December 2026
 
 ## Verified repository state
 
-- GitHub repository: `Anaase-Tech/vibe-africa`.
-- Visibility reported by GitHub metadata: **Public**. This conflicts with accepted ADR-0002, which requires private visibility. Restore the private setting before treating the repository as a private engineering workspace.
-- Default branch: `main`.
-- Connected GitHub identity: `Berima1`; repository metadata returned admin, maintain and push permissions.
-- Bootstrap commit: `eded9b84d7a3bffe0b07497ca91b2c6939e77719`.
-- Latest application-code commit before documentation reconciliation: `2960a8d282a587deb8d1d489f06f05b1f4e4f591`, the squash merge of PR #8.
-- Documentation-only PR #9 merged as `b1320f9cb20b52c8bdfaa21ae3d59d037eb0a43b`; it changed the README, status/setup documents and checksums only.
-- GitHub's recursive tree endpoint returned the committed source tree. API, CI workflows and project documentation are present.
-- The logo and homepage concept images under `docs/brand/references/` are design references only, not production assets.
-- Backend liveness and database-backed readiness endpoints are implemented.
+- Repository: Anaase-Tech/vibe-africa; default branch: main.
+- Main commit at this baseline: 3a3ba8253e5a2d2b59a61ebcf12d8e23e54af26b.
+- Last verified application-code commit on main: 2960a8d282a587deb8d1d489f06f05b1f4e4f591.
+- GitHub metadata reports repository visibility Public. The owner is handling privacy settings separately; no claim is made that the private setting has been applied.
+- Branch protection for main was reported disabled. The rulesets endpoint returned an empty list. No mandatory status checks are configured at this baseline.
 
-## Local test evidence
+## Open engineering changes
 
-The local API test run from the bootstrap source package was:
+| PR | Scope | State | Verified status |
+|---|---|---|---|
+| #11 | Identity and creator-workspace model | Open | API CI run 52821678957 and CodeQL run 52821678960 completed successfully on the PR head. |
+| #12 | Firebase ID-token verification | Open, stacked on #11 | Head bbf89613291a9a562798e831cb23689f762ee576; API CI run 52829527425 and CodeQL run 52829527339 completed successfully. |
+| #13 | PostgreSQL identity/workspace schema proposal | Draft, stacked on #11 | Documentation only; API CI run 52829052329 and CodeQL run 52829052331 completed successfully. |
+| #14 | CI hardening | Draft | Head `be9a85b772ee83c8d51fdbe82d801399e3b86d76`; API CI `52996356866` and CodeQL `52996356709` both completed successfully on this exact head. Required CI Gate, Gitleaks and Trivy all passed; main branch protection remains an owner action. |
 
-```text
-python -m pytest -q
-4 passed, 1 skipped
-```
+PRs #11, #12 and #13 now have successful API CI and CodeQL checks on their recorded heads. PR #14's first hardening run started successfully; its concrete findings are recorded below. The earlier runner-queue delays are not a blocker for this run.
 
-The skipped test requires `VIBE_DATABASE_URL`; no PostgreSQL service was available in that local environment. The in-memory SQLite readiness test executes a real query, but does **not** replace PostgreSQL integration.
+## Current implementation truth
 
-## GitHub Actions and API test findings
+- FastAPI liveness and PostgreSQL-backed readiness checks are implemented.
+- The Firebase verification route is a candidate backend-only proof of concept on PR #12. Firebase auth remains disabled by default. The final candidate has not completed a full CI run or live Firebase project validation.
+- PR #12 added a regression case for Firebase tenant-mismatch classification; the current branch uses the Firebase Admin SDK InvalidArgumentError family for credential rejection, while certificate-fetch/provider errors remain unavailable responses.
+- PR #13 proposes the identity schema but creates no SQLAlchemy models, Alembic revision or database object.
+- No Android client, web client, local account mapping, creator workspace runtime, catalogue, upload, playback, subscription, payout, or production deployment is complete.
+- No Firebase project, service identity, credentials, billing account, storage bucket or production hosting target is configured.
 
-### Initial bootstrap attempts
+## CI hardening and CD
 
-- API CI workflow ID `472959798`, initial push run `52523650372`.
-- CodeQL workflow ID `472959800`, initial push run `52523649998`.
+The current mainline workflow baseline runs PostgreSQL API tests and Python CodeQL. The hardening branch proposes:
 
-Both first attempts failed before a runner was assigned: `runner_id: 0`, empty runner name and no steps. Retrying those attempts produced the same signature. The original cause is not established; the available job logs were unavailable.
+- One aggregate required CI gate covering PostgreSQL tests, Ruff, Bandit, pip-audit, Gitleaks, Docker build and Trivy image scan. The optional Dependency Review action returned HTTP 403 and is removed from the required workflow pending investigation.
+- CodeQL for Python and GitHub Actions workflow code using the extended security queries.
+- Full commit-SHA pins for GitHub Actions, read-only job permissions, disabled checkout credential persistence, per-PR concurrency and timeouts.
+- Dependabot coverage for Python dependencies, Docker base images and GitHub Actions.
+- A staged CD strategy. Production CD remains deferred until a hosting target, database, staging/prod environments, identity, budget and rollback process are selected.
 
-### Runner isolation probe
+Expected branch protection contexts after a successful run and merge are API CI / Required CI Gate and CodeQL / Analyze Python and Actions. The owner must configure branch protection and Actions administration settings in the repository UI, then re-read to confirm they are active. The connected integration cannot write those repository-admin settings.
 
-The minimal runner probe in PR #7 used only `ubuntu-latest` and built-in shell/runtime commands. Both runs passed:
+## PR #14 current-head verification — 31 December 2026
 
-- Push run `52527668413`: **success**.
-- Pull-request run `52527689892`: **success**.
+Current candidate: `be9a85b772ee83c8d51fdbe82d801399e3b86d76` (PR #14, draft).
 
-The runner log confirms a real GitHub-hosted Ubuntu 26.04 x64 runner. This demonstrates that a hosted runner could be allocated for the repository at the time of those runs. PR #7 was closed unmerged after the diagnostic objective was met.
+- API CI run `52996356866`: success.
+- `API CI / Required CI Gate`: success.
+- CodeQL run `52996356709`: success.
+- PostgreSQL-backed API suite: 5 passed, 1 warning.
+- Ruff, Bandit, dependency consistency, strict pip-audit and Python compile checks: passed.
+- Gitleaks: passed; no secrets detected in the candidate commit range.
+- Production Docker build: passed. Active application distributions were msgpack 1.2.4, setuptools 84.2.1 and urllib3 2.8.1. CI confirmed pip and ensurepip are absent from the runtime image.
+- Trivy: passed; no high or critical findings reported for OS/library vulnerabilities in the final image.
+- Review API returned no comments or unresolved review threads at the latest inspection. The PR remains draft; no merge was performed.
 
-### API CI test defect and repair
+The earlier Trivy PURLs were traced to pip 26.2.2's bundled vendor tree in the official Python image. The final runtime now excludes pip and ensurepip, and the exact current-head Trivy scan is green. No vulnerability ignore rules were added.
 
-API CI run `52527689984` on the runner-probe PR successfully started PostgreSQL 18.7, installed dependencies and executed tests. It reported **2 failed, 3 passed**.
+**Owner action before merge:** the last known repository settings state had no ruleset for `main` and branch-protection write/read was unavailable to the connected integration. In GitHub, protect `main`, require PRs, and require `API CI / Required CI Gate` plus `CodeQL / Analyze Python and Actions`; block force-push/deletion, require conversation resolution, and use squash merge. Do not treat the checks as enforced until this rule is actually active.
 
-Both failures were test isolation defects: the CI job sets `VIBE_DATABASE_URL` for the PostgreSQL integration test, and tests intended to model a missing database unintentionally inherited that environment variable through Pydantic Settings.
+## PR #14 hardening runs — findings
 
-PR #8 corrected the tests by explicitly passing `database_url=None` in the no-database cases. This left the real configured-database integration test unchanged.
+On commit `398afa0adcbc986fb4380243aaad7492e042a5cf`:
 
-PR #8 verification on candidate commit `cd33e3badf435d8f53516917955948d4073257c9`:
+- API CI run `52984668746` failed on two Ruff findings: import `AsyncIterator` from `collections.abc` and remove quotes from the `Settings` return annotation. Those source fixes are now in the branch.
+- Secret scanning passed: Gitleaks 8.30.1 downloaded and passed its pinned SHA-256 check, then found no secrets in the candidate commit range.
+- Dependency Review failed with HTTP 403 from GitHub's dependency-review API; this is an access/API integration failure, not a clean dependency verdict. It is removed from the mandatory gate until the root cause is resolved.
+- CodeQL run `52984668713` passed, analyzing Python and GitHub Actions.
 
-- API CI run `52527929654`: **success**; test output was `5 passed, 1 warning`.
-- CodeQL run `52527929611`: **success**.
+API CI on commit `411edc2da97f3a3ac497a7ef37d231ecef42835e` passed dependency installation, pip check, Ruff, Bandit, strict pip-audit, compilation and PostgreSQL tests; Trivy then found five high-severity records for msgpack 1.1.2, setuptools 70.3.0 and urllib3 2.7.0. The image's active application distributions were newer, so the branch inspected the common layer and traced the PURLs to pip 26.2.2 bundled vendor dependencies. pip 26.2.2's official vendor manifest lists exactly those versions. The latest candidate upgrades pip for build-time use and removes pip plus ensurepip from the runtime image. Its fresh Trivy check is pending.
 
-PR #8 was merged as commit `2960a8d282a587deb8d1d489f06f05b1f4e4f591`.
+## Historical CI evidence
 
-### Post-merge verification
+- PR #8 candidate cd33e3badf435d8f53516917955948d4073257c9: API CI run 52527929654 passed (5 passed, 1 warning); CodeQL run 52527929611 passed.
+- PR #8 merge commit 2960a8d282a587deb8d1d489f06f05b1f4e4f591: API CI run 52528146814 passed; CodeQL run 52528146739 passed.
+- PR #9 merge commit b1320f9cb20b52c8bdfaa21ae3d59d037eb0a43b: API CI run 52528907968 passed; CodeQL run 52528908092 passed.
 
-On the exact merge commit `2960a8d282a587deb8d1d489f06f05b1f4e4f591`:
+Historical passing results apply only to their recorded commits.
 
-- API CI push run `52528146814`: **success**.
-- CodeQL push run `52528146739`: **success**.
+## Immediate gates
 
-The PR #8 application-code merge commit is verified by both automated workflows.
-
-### Documentation reconciliation merge verification
-
-Documentation-only PR #9 was merged as `b1320f9cb20b52c8bdfaa21ae3d59d037eb0a43b`. On that exact `main` commit:
-
-- API CI push run `52528907968`: **success**.
-- CodeQL push run `52528908092`: **success**.
-
-The latest documented code-bearing change remains PR #8; PR #9 did not modify runtime code or dependencies.
-
-## Branch protection status
-
-Branch protection for `main` is **disabled**. GitHub branch metadata reports `protected: false`, protection `enabled: false`, and no required status checks. Configure pull requests, required API CI and CodeQL checks, resolved review conversations, and blocked force-pushes before continuing feature delivery.
-
-## Not implemented / not production ready
-
-- Mobile application and web application.
-- Listener and creator account flows, real authentication and authorization.
-- Creator uploads, catalogue ingestion, licensed media processing, playback and CDN delivery.
-- Subscriptions, payments, royalty calculations, creator payouts and reconciliation.
-- Production database deployment, object storage, observability, backup and recovery.
-- Public production deployment.
-
-No customer accounts, real catalogue, working playback, payment processing, creator payout, Android APK or production service is claimed to exist.
-
-## Immediate next steps
-
-1. Restore private repository visibility in accordance with ADR-0002.
-2. Enable and verify branch protection for `main`, requiring the passing API CI and CodeQL checks.
-3. Review Dependabot updates and add a reproducible dependency lockfile before production build work.
-4. Complete the domain model and security design before implementing real account, creator and rights workflows.
-5. Continue with small pull requests and exact commit-level evidence. Do not merge while required checks are failing, pending or missing.
+1. Verify the current PR #14 candidate clears Trivy after pip and ensurepip are removed from the runtime image, with strict pip-audit, PostgreSQL tests, Docker build, Gitleaks and CodeQL passing on the exact latest head.
+2. Review and merge the hardening PR only after its required checks pass; do not bypass queued or missing jobs.
+3. Configure main branch protection and GitHub Actions settings in the repository UI, then re-read to confirm they are active.
+4. Re-run PR #11, #12 and #13 against the hardened mainline before merge.
+5. Complete independent review of the identity model and Firebase boundary, then approve schema design before creating migrations.
+6. Select the backend hosting and media-storage design before building real CD deployment jobs.
 
 ## Engineering rule
 
-Continue with audit → plan → implement → test → verify → review → merge. Do not mark a check as passed until its actual result is available.
+Continue with audit → fix → verify → confirm → review → merge. Required checks must be successful on the exact merge candidate; queued, stale, cancelled, missing or skipped unexpectedly is not green.
