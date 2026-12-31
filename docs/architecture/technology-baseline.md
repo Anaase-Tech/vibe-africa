@@ -35,7 +35,7 @@ The first production-image scan found five high-severity Python-package vulnerab
 | setuptools | 70.3.0 | 78.1.1 |
 | urllib3 | 2.7.0 | 2.8.0 |
 
-The project now sets minimum dependency constraints for msgpack and urllib3, raises the build-system setuptools minimum, and upgrades setuptools in the runtime image. The production Docker base uses the explicit Python 3.13.18 slim Trixie tag. These are proposed remediation changes and remain subject to a fresh Trivy scan; they are not considered resolved until that scan passes.
+The project sets minimum dependency constraints for msgpack and urllib3 and raises the build-system setuptools minimum. The Docker build upgrades pip to 26.3.1 and setuptools to 84.2.1 for build/install, then removes pip, its metadata, pip entrypoints and ensurepip from the final runtime image because the API does not need a package manager. The production Docker base uses the explicit Python 3.13.18 slim Trixie tag. On PR #14 head `be9a85b772ee83c8d51fdbe82d801399e3b86d76`, CI verified the application package versions, asserted pip and ensurepip absent, and Trivy passed with no high or critical findings.
 
 ## Production image pip vendor remediation
 

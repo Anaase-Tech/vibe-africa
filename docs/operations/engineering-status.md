@@ -15,7 +15,7 @@
 | #11 | Identity and creator-workspace model | Open | API CI run 52821678957 and CodeQL run 52821678960 completed successfully on the PR head. |
 | #12 | Firebase ID-token verification | Open, stacked on #11 | Head bbf89613291a9a562798e831cb23689f762ee576; API CI run 52829527425 and CodeQL run 52829527339 completed successfully. |
 | #13 | PostgreSQL identity/workspace schema proposal | Draft, stacked on #11 | Documentation only; API CI run 52829052329 and CodeQL run 52829052331 completed successfully. |
-| #14 | CI hardening | Draft | Head `7ca87e7e8cc8b05f5e4be2433408673a7843aebf`; latest API CI run `52986931532` failed on five high-severity Trivy findings in msgpack, setuptools and urllib3. CodeQL `52986931540` passed; container dependency remediation is in the next candidate. |
+| #14 | CI hardening | Draft | Head `be9a85b772ee83c8d51fdbe82d801399e3b86d76`; API CI `52996356866` and CodeQL `52996356709` both completed successfully on this exact head. Required CI Gate, Gitleaks and Trivy all passed; main branch protection remains an owner action. |
 
 PRs #11, #12 and #13 now have successful API CI and CodeQL checks on their recorded heads. PR #14's first hardening run started successfully; its concrete findings are recorded below. The earlier runner-queue delays are not a blocker for this run.
 
@@ -39,6 +39,24 @@ The current mainline workflow baseline runs PostgreSQL API tests and Python Code
 - A staged CD strategy. Production CD remains deferred until a hosting target, database, staging/prod environments, identity, budget and rollback process are selected.
 
 Expected branch protection contexts after a successful run and merge are API CI / Required CI Gate and CodeQL / Analyze Python and Actions. The owner must configure branch protection and Actions administration settings in the repository UI, then re-read to confirm they are active. The connected integration cannot write those repository-admin settings.
+
+## PR #14 current-head verification — 31 December 2026
+
+Current candidate: `be9a85b772ee83c8d51fdbe82d801399e3b86d76` (PR #14, draft).
+
+- API CI run `52996356866`: success.
+- `API CI / Required CI Gate`: success.
+- CodeQL run `52996356709`: success.
+- PostgreSQL-backed API suite: 5 passed, 1 warning.
+- Ruff, Bandit, dependency consistency, strict pip-audit and Python compile checks: passed.
+- Gitleaks: passed; no secrets detected in the candidate commit range.
+- Production Docker build: passed. Active application distributions were msgpack 1.2.4, setuptools 84.2.1 and urllib3 2.8.1. CI confirmed pip and ensurepip are absent from the runtime image.
+- Trivy: passed; no high or critical findings reported for OS/library vulnerabilities in the final image.
+- Review API returned no comments or unresolved review threads at the latest inspection. The PR remains draft; no merge was performed.
+
+The earlier Trivy PURLs were traced to pip 26.2.2's bundled vendor tree in the official Python image. The final runtime now excludes pip and ensurepip, and the exact current-head Trivy scan is green. No vulnerability ignore rules were added.
+
+**Owner action before merge:** the last known repository settings state had no ruleset for `main` and branch-protection write/read was unavailable to the connected integration. In GitHub, protect `main`, require PRs, and require `API CI / Required CI Gate` plus `CodeQL / Analyze Python and Actions`; block force-push/deletion, require conversation resolution, and use squash merge. Do not treat the checks as enforced until this rule is actually active.
 
 ## PR #14 hardening runs — findings
 
