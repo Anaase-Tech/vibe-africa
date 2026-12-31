@@ -49,7 +49,7 @@ On commit `398afa0adcbc986fb4380243aaad7492e042a5cf`:
 - Dependency Review failed with HTTP 403 from GitHub's dependency-review API; this is an access/API integration failure, not a clean dependency verdict. It is removed from the mandatory gate until the root cause is resolved.
 - CodeQL run `52984668713` passed, analyzing Python and GitHub Actions.
 
-The second candidate fixed Ruff import ordering. API CI on commit `411edc2da97f3a3ac497a7ef37d231ecef42835e` passed dependency installation, pip check, Ruff, Bandit, strict pip-audit, compilation and PostgreSQL tests. The production Docker build passed. CodeQL run `52986931540` and Gitleaks passed. Trivy then found five high-severity records across `msgpack 1.1.2` (fixed 1.2.3), `setuptools 70.3.0` (fixed 78.1.1) and `urllib3 2.7.0` (fixed 2.8.0), so the aggregate gate correctly failed. Commit `7ca87e7e8cc8b05f5e4be2433408673a7843aebf` adds the minimum safe versions, upgrades setuptools in the runtime image and changes the base image tag. Its CI result is still pending.
+API CI on commit `411edc2da97f3a3ac497a7ef37d231ecef42835e` passed dependency installation, pip check, Ruff, Bandit, strict pip-audit, compilation and PostgreSQL tests; Trivy then found five high-severity records for msgpack 1.1.2, setuptools 70.3.0 and urllib3 2.7.0. The image's active application distributions were newer, so the branch inspected the common layer and traced the PURLs to pip 26.2.2 bundled vendor dependencies. pip 26.2.2's official vendor manifest lists exactly those versions. The latest candidate upgrades pip for build-time use and removes pip plus ensurepip from the runtime image. Its fresh Trivy check is pending.
 
 ## Historical CI evidence
 
@@ -61,7 +61,7 @@ Historical passing results apply only to their recorded commits.
 
 ## Immediate gates
 
-1. Verify the current PR #14 candidate clears Trivy and that strict pip-audit, PostgreSQL tests, Docker build, Gitleaks and CodeQL pass on the exact latest head.
+1. Verify the current PR #14 candidate clears Trivy after pip and ensurepip are removed from the runtime image, with strict pip-audit, PostgreSQL tests, Docker build, Gitleaks and CodeQL passing on the exact latest head.
 2. Review and merge the hardening PR only after its required checks pass; do not bypass queued or missing jobs.
 3. Configure main branch protection and GitHub Actions settings in the repository UI, then re-read to confirm they are active.
 4. Re-run PR #11, #12 and #13 against the hardened mainline before merge.

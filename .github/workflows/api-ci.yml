@@ -91,7 +91,7 @@ jobs:
 
       - name: Report active production Python package versions
         run: |
-          docker run --rm --entrypoint python vibe-africa-api:ci -c 'import importlib.metadata as m; names=("msgpack", "setuptools", "urllib3", "fastapi", "starlette"); [print(f"{name}=={m.version(name)}") for name in names]'
+          docker run --rm --entrypoint python vibe-africa-api:ci -c 'import importlib.metadata as m, importlib.util as u; names=("msgpack", "setuptools", "urllib3", "fastapi", "starlette"); [print(f"{name}=={m.version(name)}") for name in names]; assert u.find_spec("pip") is None, "pip must not ship in the production image"; assert u.find_spec("ensurepip") is None, "ensurepip must not ship in the production image"; print("pip and ensurepip absent from runtime image")'
 
       - name: Inspect production image layer history
         run: |

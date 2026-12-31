@@ -43,9 +43,15 @@ Gitleaks is a dependency of the aggregate gate. CodeQL remains a separate requir
 - CI uses hosted runners and does not receive production secrets.
 - The Gitleaks Action was not adopted because the repository belongs to an organization and that separate Action has an organization licensing requirement. CI instead downloads the Gitleaks CLI release and verifies its pinned artifact digest before execution.
 
-### Dependency Review API blocker
+### Container pip-vendor finding
 
-The hardened audit caught a real dependency issue: FastAPI 0.128.8 resolved Starlette 0.52.1 and generated 10 vulnerability records. The project upgraded together to FastAPI 0.170.8 and Starlette 1.11.2; strict pip-audit and PostgreSQL CI then passed on the candidate. Trivy subsequently found five high-severity vulnerability records in the production image: msgpack 1.1.2 (fixed in 1.2.3), setuptools 70.3.0 (fixed in 78.1.1), and urllib3 2.7.0 (fixed in 2.8.0). The current candidate raises the msgpack and urllib3 minimum versions, upgrades setuptools in the runtime image, and uses the explicit Python 3.13.18 slim Trixie base tag. Trivy also prints active package versions and summarizes JSON finding paths to investigate discrepancies between resolved package metadata and advisory matches. The next Trivy run emits a JSON report and package paths so any remaining detection can be distinguished from stale/duplicate package metadata; no ignore rules are being added.
+The five Trivy findings were traced to the pip package bundled in the official Python 3.13.18 image. Its pip 26.2.2 vendor manifest includes msgpack 1.1.2, urllib3 2.7.0 and setuptools 70.3.0, matching the old package PURLs Trivy reported. The top-level application packages were already patched; the vulnerability was in pip's private vendor tree. The project now upgrades pip to 26.3.1 and setuptools to a fixed release during build, installs the application and checks dependencies, then removes pip, pip metadata and ensurepip from the final runtime image because the API does not need a package manager. CI asserts those tools are absent before Trivy scans the image. This is not considered resolved until the new scan passes.
+
+Source evidence:
+- pip 26.2.2 vendor manifest: https://raw.githubusercontent.com/pypa/pip/26.2.2/src/pip/_vendor/vendor.txt
+- pip 26.3.1 vendor manifest: https://raw.githubusercontent.com/pypa/pip/26.3.1/src/pip/_vendor/vendor.txt
+
+### Dependency Review API blocker
 
 The first PR #14 run attempted the official Dependency Review action. GitHub returned HTTP 403 from the dependency-review API endpoint, so the action did not produce a dependency-risk assessment. It has been removed from the required workflow rather than treating the failure as a pass. The root cause remains unresolved and needs separate owner-side verification. Until the action completes successfully, use `pip-audit --strict --requirement` on a fully resolved `pip freeze` export of third-party packages (excluding only the unpublished local Vibe Africa package) and Dependabot alerts/updates. Reintroduce Dependency Review only after a successful test on this repository.
 

@@ -5,7 +5,7 @@
 | Area | Baseline | Policy |
 |---|---|---|
 | API runtime | Python 3.13 | Keep within a supported minor line; upgrade through a tested PR |
-| API framework | FastAPI 0.170.8 + Starlette 1.11.2 | Both ranges are bounded in `services/api/pyproject.toml`; update together only after API and security checks pass |
+| API framework | FastAPI 0.170.x + Starlette 1.11.2 (CI resolved FastAPI 0.170.9) | Both ranges are bounded in `services/api/pyproject.toml`; update together only after API and security checks pass |
 | Database access | SQLAlchemy 2.0.x + psycopg 3.x | PostgreSQL is the production system of record; never silently fall back to SQLite |
 | Database CI target | PostgreSQL 18.7 | A supported, mature major line; re-evaluate before production deployment |
 | Mobile target | Expo / React Native / TypeScript | Select a supported Expo SDK and matching React Native version when the mobile app workstream begins; don't guess or pin a version without checking the official compatibility matrix |
@@ -36,6 +36,16 @@ The first production-image scan found five high-severity Python-package vulnerab
 | urllib3 | 2.7.0 | 2.8.0 |
 
 The project now sets minimum dependency constraints for msgpack and urllib3, raises the build-system setuptools minimum, and upgrades setuptools in the runtime image. The production Docker base uses the explicit Python 3.13.18 slim Trixie tag. These are proposed remediation changes and remain subject to a fresh Trivy scan; they are not considered resolved until that scan passes.
+
+## Production image pip vendor remediation
+
+The Trivy image findings were traced to the pip package bundled with the official Python 3.13.18 image. Its pip 26.2.2 vendor manifest lists msgpack 1.1.2, urllib3 2.7.0 and setuptools 70.3.0, matching the PURLs reported by Trivy. These are pip's private vendored components, not the separately installed application distributions. The application packages themselves resolved to msgpack 1.2.4, urllib3 2.8.1 and setuptools 84.2.1.
+
+The Docker build now upgrades pip to 26.3.1 and setuptools to a fixed release for the build/install phase, installs the API, runs `pip check`, then removes pip, its distribution metadata and ensurepip from the final runtime image. The deployed API does not need a package manager. CI asserts pip and ensurepip are absent and scans the final image; this remediation is not considered verified until Trivy passes.
+
+Upstream vendor manifests reviewed:
+- pip 26.2.2: https://raw.githubusercontent.com/pypa/pip/26.2.2/src/pip/_vendor/vendor.txt
+- pip 26.3.1: https://raw.githubusercontent.com/pypa/pip/26.3.1/src/pip/_vendor/vendor.txt
 
 ## CI action version evidence reviewed
 
