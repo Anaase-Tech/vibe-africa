@@ -93,6 +93,23 @@ jobs:
         run: |
           docker run --rm --entrypoint python vibe-africa-api:ci -c 'import importlib.metadata as m; names=("msgpack", "setuptools", "urllib3", "fastapi", "starlette"); [print(f"{name}=={m.version(name)}") for name in names]'
 
+      - name: Locate all vulnerable Python package metadata in the image
+        run: |
+          docker run --rm --entrypoint sh vibe-africa-api:ci -c '
+            set -eu
+            for root in /usr/local/lib /usr/lib /opt /root; do
+              [ -d "$root" ] || continue
+              find "$root" -type f \\( -name METADATA -o -name PKG-INFO \\) -print
+            done | while IFS= read -r file; do
+              if grep -Eqi "^Name: (msgpack|setuptools|urllib3)$" "$file"; then
+                echo "FOUND_PACKAGE_METADATA=$file"
+                grep -Ei "^(Name|Version):" "$file"
+              fi
+            done
+            echo "SYSTEM_PACKAGE_RECORDS"
+            dpkg-query -W -f="\${binary:Package}=\${Version}\\n" "python3-*" 2>/dev/null | grep -Ei "msgpack|setuptools|urllib3" || true
+          '
+
       - name: Scan production API container
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -145,6 +162,13 @@ jobs:
                       out.write("| {severity} | {package} | {installed} | {fixed} | {id} | {target} | {path} |".format(**row) + newline)
               else:
                   out.write("No high or critical findings reported." + newline)
+          for result in report.get("Results") or []:
+              for finding in result.get("Vulnerabilities") or []:
+                  print("TRIVY_FINDING_JSON=" + json.dumps({
+                      "target": result.get("Target"),
+                      "type": result.get("Type"),
+                      "finding": finding,
+                  }, sort_keys=True))
           for row in rows:
               print(json.dumps(row, sort_keys=True))
           PY
