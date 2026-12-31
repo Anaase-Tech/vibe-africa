@@ -99,7 +99,7 @@ jobs:
             set -eu
             for root in /usr/local/lib /usr/lib /opt /root; do
               [ -d "$root" ] || continue
-              find "$root" -type f \\( -name METADATA -o -name PKG-INFO \\) -print
+              find "$root" -type f \( -name METADATA -o -name PKG-INFO \) -print
             done | while IFS= read -r file; do
               if grep -Eqi "^Name: (msgpack|setuptools|urllib3)$" "$file"; then
                 echo "FOUND_PACKAGE_METADATA=$file"
