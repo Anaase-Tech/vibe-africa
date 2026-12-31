@@ -15,7 +15,7 @@
 | #11 | Identity and creator-workspace model | Open | API CI run 52821678957 and CodeQL run 52821678960 completed successfully on the PR head. |
 | #12 | Firebase ID-token verification | Open, stacked on #11 | Head bbf89613291a9a562798e831cb23689f762ee576; API CI run 52829527425 and CodeQL run 52829527339 completed successfully. |
 | #13 | PostgreSQL identity/workspace schema proposal | Draft, stacked on #11 | Documentation only; API CI run 52829052329 and CodeQL run 52829052331 completed successfully. |
-| #14 | CI hardening | Draft | First API CI attempt failed on two Ruff findings and Dependency Review returned HTTP 403; Gitleaks passed and CodeQL passed. Fixes are being tested in a new commit. |
+| #14 | CI hardening | Draft | Head `7ca87e7e8cc8b05f5e4be2433408673a7843aebf`; latest API CI run `52986931532` failed on five high-severity Trivy findings in msgpack, setuptools and urllib3. CodeQL `52986931540` passed; container dependency remediation is in the next candidate. |
 
 PRs #11, #12 and #13 now have successful API CI and CodeQL checks on their recorded heads. PR #14's first hardening run started successfully; its concrete findings are recorded below. The earlier runner-queue delays are not a blocker for this run.
 
@@ -49,7 +49,7 @@ On commit `398afa0adcbc986fb4380243aaad7492e042a5cf`:
 - Dependency Review failed with HTTP 403 from GitHub's dependency-review API; this is an access/API integration failure, not a clean dependency verdict. It is removed from the mandatory gate until the root cause is resolved.
 - CodeQL run `52984668713` passed, analyzing Python and GitHub Actions.
 
-The second candidate fixed the Ruff import order. A later API CI run on commit `411edc2da97f3a3ac497a7ef37d231ecef42835e` passed dependency installation, pip check, Ruff, Bandit, strict pip-audit, compileall and PostgreSQL tests. The production Docker build also passed. CodeQL run `52986931540` and Gitleaks passed. Trivy then found five high-severity vulnerability records across `msgpack 1.1.2`, `setuptools 70.3.0` and `urllib3 2.7.0`; its container scan correctly failed the aggregate gate. These findings are being remediated with minimum safe versions in `pyproject.toml` and the Dockerfile. The new candidate must pass Trivy before merge.
+The second candidate fixed Ruff import ordering. API CI on commit `411edc2da97f3a3ac497a7ef37d231ecef42835e` passed dependency installation, pip check, Ruff, Bandit, strict pip-audit, compilation and PostgreSQL tests. The production Docker build passed. CodeQL run `52986931540` and Gitleaks passed. Trivy then found five high-severity records across `msgpack 1.1.2` (fixed 1.2.3), `setuptools 70.3.0` (fixed 78.1.1) and `urllib3 2.7.0` (fixed 2.8.0), so the aggregate gate correctly failed. Commit `7ca87e7e8cc8b05f5e4be2433408673a7843aebf` adds the minimum safe versions, upgrades setuptools in the runtime image and changes the base image tag. Its CI result is still pending.
 
 ## Historical CI evidence
 
@@ -61,7 +61,7 @@ Historical passing results apply only to their recorded commits.
 
 ## Immediate gates
 
-1. Re-run PR #14 after the container dependency fixes; confirm strict pip-audit, PostgreSQL tests, Docker build, Trivy and CodeQL all pass on the exact latest head.
+1. Verify the current PR #14 candidate clears Trivy and that strict pip-audit, PostgreSQL tests, Docker build, Gitleaks and CodeQL pass on the exact latest head.
 2. Review and merge the hardening PR only after its required checks pass; do not bypass queued or missing jobs.
 3. Configure main branch protection and GitHub Actions settings in the repository UI, then re-read to confirm they are active.
 4. Re-run PR #11, #12 and #13 against the hardened mainline before merge.
